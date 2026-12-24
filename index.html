@@ -273,13 +273,23 @@ const validFz=a=>a===undefined||(Array.isArray(a)&&a.every(f=>f&&isDate(f.from)&
 const fzDays=s=>(s.freezes||[]).reduce((a,f)=>a+(f.to?f.days:0),0);
 const dmy=v=>v.split("-").reverse().join("/");
 /* ضغط الصور قبل الحفظ: أطول ضلع ٢٠٠٠ بكسل وجودة JPEG ٨٥٪ (فرق غير ملحوظ بالعين ويقلل الحجم كثيراً) */
+/* تحميل الصورة عبر عنصر <img> ثم رسمها على كانفاس: أضمن على سفاري/الجوال من createImageBitmap */
+async function loadPix(blob){
+ const url=URL.createObjectURL(blob);
+ try{
+  const im=new Image();im.src=url;await im.decode();
+  const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
+  return c;
+ }finally{URL.revokeObjectURL(url);}
+}
+const cropPix=(src,x,y,w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(src,x,y,w,h,0,0,w,h);return c;};
 async function shrinkImg(file){
  try{
   if(!/\.(jpe?g|png|webp)$/i.test(file.name)) return file;
-  const bmp=await createImageBitmap(file,{imageOrientation:"from-image"}), MAX=2000, r=Math.min(1,MAX/Math.max(bmp.width,bmp.height));
-  if(r===1&&file.size<350*1024&&/\.jpe?g$/i.test(file.name)){bmp.close();return file;}
+  const bmp=await loadPix(file), MAX=2000, r=Math.min(1,MAX/Math.max(bmp.width,bmp.height));
+  if(r===1&&file.size<350*1024&&/\.jpe?g$/i.test(file.name))return file;
   const c=document.createElement("canvas");c.width=Math.round(bmp.width*r);c.height=Math.round(bmp.height*r);
-  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(bmp,0,0,c.width,c.height);bmp.close();
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(bmp,0,0,c.width,c.height);
   const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.85));
   if(!blob||blob.size>=file.size) return file;
   return new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"});
@@ -306,11 +316,10 @@ async function combineDocs(files,rec,redo){
  }
  if(!had&&src.length<2) return;
  for(const it of src){
-  if(it.crop){ if(!page) page=await createImageBitmap(await getAtt(rec.att.docs)); const r=it.crop; it.bmp=await createImageBitmap(page,r.x,r.y,r.w,r.h); }
-  else it.bmp=await createImageBitmap(it.file||await getAtt(it.name),{imageOrientation:"from-image"});
+  if(it.crop){ if(!page) page=await loadPix(await getAtt(rec.att.docs)); const r=it.crop; it.bmp=cropPix(page,r.x,r.y,r.w,r.h); }
+  else it.bmp=await loadPix(it.file||await getAtt(it.name));
  }
- page?.close();
- const done=()=>src.forEach(it=>it.bmp.close());
+ const done=()=>{};
  const toFile=async(bmp,name)=>{const c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;c.getContext("2d").drawImage(bmp,0,0);const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.92));return new File([b],name,{type:"image/jpeg"});};
  if(src.length<2){ /* ما بقي ما يستحق التجميع: يرجع المستند منفصلاً */
   if(src[0]&&src[0].crop) files[src[0].k]=await toFile(src[0].bmp,src[0].k+".jpg");
@@ -822,7 +831,7 @@ function drawCard(s,photo){
 async function showCard(id){
  const s=db.subs.find(s=>s.id===id);if(!s) return;
  let photo=null;
- if(s.att?.photo){try{photo=await createImageBitmap(await getAtt(s.att.photo));}catch(e){alert("تعذر فتح الصورة الشخصية، ستظهر البطاقة بدونها.");}}
+ if(s.att?.photo){try{photo=await loadPix(await getAtt(s.att.photo));}catch(e){alert("تعذر فتح الصورة الشخصية، ستظهر البطاقة بدونها.");}}
  const canvas=drawCard(s,photo), url=canvas.toDataURL("image/png");
  const d=document.createElement("dialog");d.className="cardbox";
  d.innerHTML=`<h2>🪪 بطاقة الاشتراك</h2><img src="${url}" alt="بطاقة اشتراك ${esc(s.name)}" style="width:100%;border-radius:.6rem">
@@ -1143,7 +1152,7 @@ function form(){
  $$("[data-att]",f).forEach(i=>i.onchange=async()=>{
   let file=i.files[0]; const k=i.dataset.att; if(!file) return;
   let bad=!FILE_OK.test("a."+ext(file))||file.size>15*1024*1024||(k==="photo"&&ext(file)==="pdf");
-  if(!bad&&k==="photo"){try{await createImageBitmap(file);}catch(e){bad=true;}}
+  if(!bad&&k==="photo"){try{await loadPix(file);}catch(e){bad=true;}}
   if(bad){alert("ملف غير مناسب. المسموح صور JPG أو PNG (أو PDF لغير الصورة الشخصية) بحجم لا يتجاوز 15 ميجا.");return;}
   file=await shrinkImg(file);
   d.files={...d.files,[k]:file};
