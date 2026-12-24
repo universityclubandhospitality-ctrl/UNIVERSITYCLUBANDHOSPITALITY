@@ -209,13 +209,13 @@ const fmt=s=>s?`<span class="ltr">${s.split("-").reverse().join("/")}</span>`:"�
 
 /* التخزين: ملف داخل مجلد يختاره المستخدم */
 const FILE="بيانات النادي.json", BKDIR="نسخ احتياطية";
-let db={subs:[],lastBackup:null,rev:"",saved:0,users:[],settings:{},log:[],inbox:[]}, dir=null, ready=false, busy=false, gateError="";
+let db={subs:[],lastBackup:null,rev:"",saved:0,users:[],settings:{},log:[],inbox:[],pend:[]}, dir=null, ready=false, busy=false, gateError="";
 const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v);
 const validSubs=a=>Array.isArray(a)&&a.every(s=>s&&typeof s.name==="string"&&typeof s.no==="string"&&/^[a-z0-9]+$/.test(s.id)&&PLANS.some(p=>p.m===s.months)&&typeof s.price==="number"&&[s.start,s.end,s.paid].every(isDate)&&[s.civil,s.uni].every(v=>!v||isDate(v))&&validAtt(s.att)&&validFz(s.freezes)&&validReq(s.fzReq)&&validRs(s.rsReq)&&validDel(s.delReq));
 function parse(text){
  const o=JSON.parse(text); if(!validSubs(o.subs)) throw new Error("bad");
  if(o.users!==undefined&&!(Array.isArray(o.users)&&o.users.every(validUser))) throw new Error("bad");
- return {subs:o.subs,lastBackup:isDate(o.lastBackup)?o.lastBackup:null,rev:String(o.rev||""),saved:Number(o.saved)||0,users:o.users===undefined?[]:o.users,log:Array.isArray(o.log)?o.log.filter(validLog).slice(-3000):[],inbox:Array.isArray(o.inbox)?o.inbox.filter(e=>e&&typeof e.t==="number"&&typeof e.to==="string").slice(-500):[],settings:(o.settings&&typeof o.settings==="object"&&!Array.isArray(o.settings))?o.settings:{}};
+ return {subs:o.subs,lastBackup:isDate(o.lastBackup)?o.lastBackup:null,rev:String(o.rev||""),saved:Number(o.saved)||0,users:o.users===undefined?[]:o.users,log:Array.isArray(o.log)?o.log.filter(validLog).slice(-3000):[],pend:Array.isArray(o.pend)?o.pend.filter(e=>e&&e.rec&&typeof e.rec.id==="string"&&/^[a-z0-9]+$/.test(e.rec.id)&&e.rec.name&&e.rec.no).slice(-200):[],inbox:Array.isArray(o.inbox)?o.inbox.filter(e=>e&&typeof e.t==="number"&&typeof e.to==="string").slice(-500):[],settings:(o.settings&&typeof o.settings==="object"&&!Array.isArray(o.settings))?o.settings:{}};
 }
 async function readText(folder,name){
  try{return await (await (await folder.getFileHandle(name)).getFile()).text();}
@@ -265,7 +265,7 @@ async function openFolder(handle){
   else{
    /* مكان جديد: ننقل بيانات النسخة السابقة من المتصفح إن وجدت */
    let old=[];try{const o=JSON.parse(localStorage.getItem(KEY));if(validSubs(o?.subs))old=o.subs;}catch(e){}
-   db={subs:[],lastBackup:null,rev:"",saved:0,users:[],settings:{},log:[],inbox:[]};
+   db={subs:[],lastBackup:null,rev:"",saved:0,users:[],settings:{},log:[],inbox:[],pend:[]};
    if(!await commit(n=>{n.subs=old;})) throw new Error("write");
   }
   if(!cloud){try{await idb("readwrite",s=>s.put(handle,"dir"));}catch(e){}}
@@ -557,11 +557,11 @@ function formDialog({title,intro="",fields,preview,validate,ok}){
  });
 }
 const fmtTs=t=>{try{return `<span class="ltr">${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuwait",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date(t))}</span>`;}catch(e){return new Date(t).toLocaleString();}};
-const KN={fz:"تجميد",rs:"استئناف",del:"حذف",ed:"تعديل"};
+const KN={fz:"تجميد",rs:"استئناف",del:"حذف",ed:"تعديل",add:"تسجيل"};
 const isAdmin=()=>user?.role==="admin";
 const reqTs=r=>r.ts?fmtTs(r.ts):fmt(r.at||today());
-function reqList(){const a=[];for(const s of db.subs){if(s.fzReq)a.push({k:"fz",s,r:s.fzReq});if(s.rsReq)a.push({k:"rs",s,r:s.rsReq});if(s.delReq)a.push({k:"del",s,r:s.delReq});if(s.edReq)a.push({k:"ed",s,r:s.edReq});}return a;}
-const reqText=q=>q.k==="ed"?`✏️ تعديل بيانات:<br>${String(q.r.ch||"").split("؛").map(x=>"• "+esc(x.trim())).join("<br>")}`:q.k==="fz"?`❄️ تجميد من ${fmt(q.r.from)} ${q.r.days?`لمدة ${q.r.days} يوم`:"(مفتوح)"}${q.r.reason?` — ${esc(q.r.reason)}`:""}`:q.k==="rs"?`▶️ استئناف بتاريخ ${fmt(q.r.to)}`:q.r.scope==="member"?"🗑️ حذف العضو وكل اشتراكاته":`🗑️ حذف اشتراك (${fmt(q.s.start)} ← ${fmt(q.s.end)})`;
+function reqList(){const a=[];for(const s of db.subs){if(s.fzReq)a.push({k:"fz",s,r:s.fzReq});if(s.rsReq)a.push({k:"rs",s,r:s.rsReq});if(s.delReq)a.push({k:"del",s,r:s.delReq});if(s.edReq)a.push({k:"ed",s,r:s.edReq});}for(const e of db.pend||[])a.push({k:"add",s:e.rec,r:e});return a;}
+const reqText=q=>q.k==="add"?`${q.s.type==="renew"?"🔁 تجديد اشتراك":"➕ تسجيل عضوية جديدة"}<br>${plan(q.s.months)} — من ${fmt(q.s.start)} إلى ${fmt(q.s.end)} — ${q.s.price} د.ك`:q.k==="ed"?`✏️ تعديل بيانات:<br>${String(q.r.ch||"").split("؛").map(x=>"• "+esc(x.trim())).join("<br>")}`:q.k==="fz"?`❄️ تجميد من ${fmt(q.r.from)} ${q.r.days?`لمدة ${q.r.days} يوم`:"(مفتوح)"}${q.r.reason?` — ${esc(q.r.reason)}`:""}`:q.k==="rs"?`▶️ استئناف بتاريخ ${fmt(q.r.to)}`:q.r.scope==="member"?"🗑️ حذف العضو وكل اشتراكاته":`🗑️ حذف اشتراك (${fmt(q.s.start)} ← ${fmt(q.s.end)})`;
 const seenKey=()=>"clubSeen_"+(user?.id||"");
 const getSeen=()=>{try{return +localStorage.getItem(seenKey())||0;}catch(e){return 0;}};
 const myNotes=()=>(db.inbox||[]).filter(e=>e.to===user?.name).sort((a,b)=>b.t-a.t);
@@ -634,13 +634,20 @@ async function askDelete(kind,key){ /* kind: sub | member ؛ الحساب الف
 }
 async function reviewReq(key,yes){
  if(!isAdmin()) return;
- const [k,id]=key.split(":"), s=db.subs.find(x=>x.id===id), r=s&&s[k+"Req"]; if(!r) return;
+ const [k,id]=key.split(":"), pe=k==="add"?(db.pend||[]).find(x=>x.rec.id===id):null, s=pe?pe.rec:db.subs.find(x=>x.id===id), r=pe||(s&&s[k+"Req"]); if(!r) return;
  const info=`العضو: <b>${esc(s.name)}</b> (${esc(s.no)})<br>${reqText({k,s,r})}<br>الطالب: ${esc(r.by)} — ${reqTs(r)}`;
  const note=(n,ok)=>{n.inbox=[...(n.inbox||[]),{t:Date.now(),to:r.by,k,ok,who:`${s.name} (${s.no})`,txt:plain(reqText({k,s,r})),by:user.name}].slice(-500);};
- const clear=n=>{delete n.subs.find(x=>x.id===id)[k+"Req"];note(n,false);};
+ const clear=n=>{if(k==="add")n.pend=(n.pend||[]).filter(x=>x.rec.id!==id);else delete n.subs.find(x=>x.id===id)[k+"Req"];note(n,false);};
  if(!yes){
   if(!await ask({title:"✖ رفض الطلب",body:info,ok:"نعم، ارفض",danger:true})) return;
-  if(await commit(clear,`رفض طلب ${KN[k]} — ${nm(s)} [الطالب: ${r.by}]`)){if(k==="ed")await cleanAtt(r.written||[]);flash="تم رفض الطلب";render();}
+  if(await commit(clear,`رفض طلب ${KN[k]} — ${nm(s)} [الطالب: ${r.by}]`)){if(k==="ed"||k==="add")await cleanAtt(r.written||[]);flash="تم رفض الطلب";render();}
+  return;
+ }
+ if(k==="add"){
+  const has=db.subs.some(x=>x.no===s.no);
+  if((s.type==="new"&&has)||(s.type==="renew"&&!has)||db.subs.some(x=>x.id===s.id)){alert(s.type==="new"?"رقم العضوية صار مسجلاً من قبل. ارفض الطلب.":"العضو غير موجود لهذا التجديد. ارفض الطلب.");return;}
+  if(!await ask({title:"✅ الموافقة على التسجيل",body:info,ok:"نعم، وافق وسجّل"})) return;
+  if(await commit(n=>{n.pend=(n.pend||[]).filter(x=>x.rec.id!==id);n.subs.push(s);note(n,true);},`موافقة على ${s.type==="renew"?"تجديد":"تسجيل عضوية"} ${nm(s)} — ${plan(s.months)} من ${dmy(s.start)} إلى ${dmy(s.end)} [الطالب: ${r.by}]`)){flash=`تمت الموافقة وتسجيل ${s.name}`;render();}
   return;
  }
  const m=members().find(x=>x.no===s.no);
@@ -1299,6 +1306,7 @@ function form(){
    if(!changes.length){draft=null;flash="لا يوجد تغيير";viewNo=rec.no;go("history");return;}
    if(!await ask({title:"✏️ تأكيد التعديل",body:`سيتم تعديل بيانات <b>${esc(orig.name)}</b>:<ul>${changes.join("")}</ul>`})) return;
   }
+  if(!orig&&!isAdmin()&&(db.pend||[]).some(x=>x.rec.no===rec.no)){alert("يوجد طلب تسجيل لنفس رقم العضوية بانتظار الموافقة.");return;}
   if(orig&&!isAdmin()){
    if(orig.edReq){alert("يوجد طلب تعديل سابق لهذا الاشتراك بانتظار الموافقة.");return;}
   }
@@ -1310,6 +1318,13 @@ function form(){
    await combineDocs(files,rec,redo);
    for(const [k,file] of Object.entries(files)){const name=`${rec.id}-${k}-${Date.now()}.${ext(file)}`;written.push(name);await putAtt(name,file);rec.att[k]=name;}
   }catch(e){await cleanAtt(written);alert("⚠️ تعذر حفظ المرفقات، لذلك لم يتم الحفظ.");$("#save").disabled=false;return;}
+  if(!orig&&!isAdmin()){
+   delete rec.edReq;delete rec.fzReq;delete rec.rsReq;delete rec.delReq;
+   const lt=`${rec.type==="renew"?"تجديد اشتراك":"تسجيل عضوية جديدة"} ${rec.name} (${rec.no}) — ${plan(rec.months)} من ${dmy(rec.start)} إلى ${dmy(rec.end)}`;
+   const okq=await commit(n=>{n.pend=[...(n.pend||[]),{rec,written,by:user.name,at:today(),ts:Date.now()}];},"طلب "+lt);
+   if(!okq){await cleanAtt(written);$("#save")&&($("#save").disabled=false);return;}
+   savedId="";draft=null;flash=`أُرسل طلب ${rec.type==="renew"?"التجديد":"التسجيل"} للحساب الرئيسي، ولن يُضاف إلا بعد موافقته`;go("home");return;
+  }
   if(orig&&!isAdmin()){
    delete rec.edReq;
    const okq=await commit(n=>{n.subs.find(x=>x.id===rec.id).edReq={rec,written,ch:chLog,be:orig.end,bf:(orig.freezes||[]).length,by:user.name,at:today(),ts:Date.now()};},`طلب تعديل بيانات ${orig.name} (${orig.no}): ${chLog}`);
