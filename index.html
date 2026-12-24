@@ -1046,7 +1046,7 @@ function memberTable(list,empty){
 const plan=m=>PLANS.find(p=>p.m===+m)?.name??m;
 
 /* الصفحات */
-let savedId="", page="home", filter="all", query="", draft=null, flash="", rep={type:"summary",from:"",to:""};
+let savedId="", page="home", filter="all", query="", draft=null, flash="", rep={type:"summary",from:"",to:"",st:[]};
 const main=$("#main");
 function go(p){page=pageOk(p)?p:"home";render();window.scrollTo(0,0);}
 function render(){
@@ -1224,11 +1224,16 @@ const missing=d=>REQUIRED.filter(([k])=>DATES.includes(k)?!(isDate(d[k])&&d[k]>=
 
 /* التقارير: كل تقرير = عنوان + أقسام [اسم، رؤوس، صفوف] تستخدم للشاشة والطباعة و Excel */
 const D=s=>s?{d:s}:"";
+const STAT=[["ok","🟢 ساري (أكثر من ٣٠ يوم)"],["d30","🟡 ينتهي خلال ١١ - ٣٠ يوم"],["d10","🔴 ينتهي خلال ١٠ أيام"],["exp","⚪ منتهي"],["future","🔵 لم يبدأ"],["frozen","❄️ مجمّد"]];
+const PRESETS=[["الكل",[]],["الفعّالون حالياً",["ok","d30","d10"]],["تنتهي خلال ٣٠ يوم",["d30","d10"]],["تنتهي خلال ١٠ أيام",["d10"]],["المنتهية",["exp"]],["لم تبدأ بعد",["future"]],["المجمّدة",["frozen"]]];
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function buildReport(){
  const {type,from,to}=rep, inR=s=>(!from||s.paid>=from)&&(!to||s.paid<=to);
- const subs=db.subs.filter(inR).sort((a,b)=>a.paid.localeCompare(b.paid)||a.created-b.created);
  const m=members(), dm=s=>s.split("-").reverse().join("/");
- const period=`حسب تاريخ الدفع: ${from?"من "+dm(from):"من البداية"} ${to?"إلى "+dm(to):"إلى اليوم وما بعده"}`;
+ const sel=type!=="alerts"&&rep.st.length?rep.st:null;
+ const ids=sel?new Set(m.filter(x=>sel.includes(x.st.k)).map(x=>x.id)):null;
+ const subs=db.subs.filter(s=>inR(s)&&(!ids||ids.has(s.id))).sort((a,b)=>a.paid.localeCompare(b.paid)||a.created-b.created);
+ const period=`حسب تاريخ الدفع: ${from?"من "+dm(from):"من البداية"} ${to?"إلى "+dm(to):"إلى اليوم وما بعده"}${sel?`<br>الفئة: <b>${STAT.filter(([k])=>sel.includes(k)).map(([,t])=>t.replace(/^\S+\s/,"")).join("، ")}</b> (آخر اشتراك لكل عضو)`:""}`;
  const sum=l=>l.reduce((a,s)=>a+s.price,0);
  if(type==="summary"){
   const t=subs.filter(s=>s.type==="new");
@@ -1236,7 +1241,7 @@ function buildReport(){
    ["الإجماليات",["البند","العدد","المبلغ (د.ك)"],[["عضوية جديدة",t.length,sum(t)],["تجديد",subs.length-t.length,sum(subs)-sum(t)],["الإجمالي",subs.length,sum(subs)]]],
    ["حسب مدة الاشتراك",["المدة","العدد","المبلغ (د.ك)"],PLANS.map(p=>{const l=subs.filter(s=>s.months===p.m);return[p.name,l.length,sum(l)]})],
    ["الكشف الطبي",["الكشف","العدد"],[["نعم",subs.filter(s=>s.medical==="yes").length],["لا",subs.filter(s=>s.medical==="no").length]]],
-   ["حالة الأعضاء اليوم (كل الأعضاء)",["الحالة","العدد"],[["ساري","ok"],["ينتهي خلال ١١ - ٣٠ يوم","d30"],["ينتهي خلال ١٠ أيام","d10"],["منتهي","exp"],["لم يبدأ","future"],["مجمّد","frozen"]].map(([n,k])=>[n,m.filter(x=>x.st.k===k).length])]
+   [sel?"حالة الأعضاء اليوم (الفئة المختارة)":"حالة الأعضاء اليوم (كل الأعضاء)",["الحالة","العدد"],[["ساري","ok"],["ينتهي خلال ١١ - ٣٠ يوم","d30"],["ينتهي خلال ١٠ أيام","d10"],["منتهي","exp"],["لم يبدأ","future"],["مجمّد","frozen"]].filter(([n,k])=>!sel||sel.includes(k)).map(([n,k])=>[n,m.filter(x=>x.st.k===k).length])]
   ]};
  }
  if(type==="detail") return {title:"التقرير التفصيلي",sub:`${period} — العدد ${subs.length} — الإجمالي ${sum(subs)} د.ك`,sections:[
@@ -1260,10 +1265,16 @@ const reportHTML=r=>(logo?`<img class="rlogo" src="${logo.url}" alt="شعار ا
 function reports(){
  main.innerHTML=`<h2>التقارير</h2>
  <div class="row">${[["summary","📊 ملخص"],["detail","📋 تفصيلي"],["alerts","⏰ التنبيهات"]].map(([k,t])=>`<button class="choice ${rep.type===k?"on":""}" data-rep="${k}">${t}</button>`).join("")}</div>
- ${rep.type!=="alerts"?`<div class="row"><label>من تاريخ<input type="date" id="from" value="${rep.from}"></label><label>إلى تاريخ<input type="date" id="to" value="${rep.to}"></label></div>`:""}
+ ${rep.type!=="alerts"?`<div class="panel"><b>الفئة اللي تبي تطبعها</b> <span class="note">(اختر واحدة أو أكثر، وبدون اختيار = الكل)</span>
+ <div class="row" style="margin:.6rem 0">${PRESETS.map(([t,v],i)=>`<button class="choice ${sameSet(rep.st,v)?"on":""}" data-preset="${i}">${t}</button>`).join("")}</div>
+ <div class="row">${STAT.map(([k,t])=>`<label class="chk"><input type="checkbox" data-st="${k}" ${rep.st.includes(k)?"checked":""}> ${t}</label>`).join("")}</div>
+ <p class="note">عند اختيار فئة يُعرض آخر اشتراك لكل عضو فقط (بدون سجل التجديدات القديمة).</p></div>
+ <div class="row"><label>من تاريخ<input type="date" id="from" value="${rep.from}"></label><label>إلى تاريخ<input type="date" id="to" value="${rep.to}"></label></div>`:""}
  <div class="row"><button class="primary" id="pr">🖨️ طباعة / حفظ PDF</button><button class="good" id="xl">📗 تصدير Excel</button></div>
  <p class="note">لحفظ PDF: اضغط زر الطباعة ثم اختر «حفظ بتنسيق PDF» (Save as PDF) من قائمة الطابعات.</p>
  <div id="out">${reportHTML(buildReport())}</div>`;
+ for(const b of $$("[data-preset]")) b.onclick=()=>{rep.st=[...PRESETS[+b.dataset.preset][1]];reports();};
+ for(const c of $$("[data-st]")) c.onchange=()=>{rep.st=STAT.map(x=>x[0]).filter(k=>k===c.dataset.st?c.checked:rep.st.includes(k));reports();};
  for(const k of ["from","to"]){const el=$("#"+k); if(el) el.onchange=()=>{rep[k]=el.value;$("#out").innerHTML=reportHTML(buildReport());};}
  $("#pr").onclick=()=>window.print();
  $("#xl").onclick=()=>{const r=buildReport();download(new Blob([xlsx(r)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),`${r.title} ${today()}.xlsx`);};
