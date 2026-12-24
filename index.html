@@ -160,6 +160,7 @@ table.rt{border-collapse:separate;border-spacing:0;width:100%;border-radius:.6re
  #print.tall .rt{font-size:10.5px}
  #print.tall .rt th,#print.tall .rt td{padding:3px 4px}
 }
+nav button.alertbtn{box-shadow:0 0 0 2px #f5b942 inset;color:#f5b942;font-weight:800}
 </style>
 </head>
 <body>
@@ -171,6 +172,7 @@ table.rt{border-collapse:separate;border-spacing:0;width:100%;border-radius:.6re
  <button data-page="home">🏠 الرئيسية والتنبيهات</button>
  <button data-page="form">📝 تسجيل / تجديد</button>
  <button data-page="list">👥 الاشتراكات</button>
+ <button data-page="notices">🔔 التبليغات</button>
  <button data-page="wa">📲 واتساب</button>
  <button data-page="reports">📊 التقارير</button>
  <button data-page="backup">💾 التخزين والنسخ</button>
@@ -207,13 +209,13 @@ const fmt=s=>s?`<span class="ltr">${s.split("-").reverse().join("/")}</span>`:"�
 
 /* التخزين: ملف داخل مجلد يختاره المستخدم */
 const FILE="بيانات النادي.json", BKDIR="نسخ احتياطية";
-let db={subs:[],lastBackup:null,rev:"",saved:0,users:[],settings:{},log:[]}, dir=null, ready=false, busy=false, gateError="";
+let db={subs:[],lastBackup:null,rev:"",saved:0,users:[],settings:{},log:[],inbox:[]}, dir=null, ready=false, busy=false, gateError="";
 const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v);
 const validSubs=a=>Array.isArray(a)&&a.every(s=>s&&typeof s.name==="string"&&typeof s.no==="string"&&/^[a-z0-9]+$/.test(s.id)&&PLANS.some(p=>p.m===s.months)&&typeof s.price==="number"&&[s.start,s.end,s.paid].every(isDate)&&[s.civil,s.uni].every(v=>!v||isDate(v))&&validAtt(s.att)&&validFz(s.freezes)&&validReq(s.fzReq)&&validRs(s.rsReq)&&validDel(s.delReq));
 function parse(text){
  const o=JSON.parse(text); if(!validSubs(o.subs)) throw new Error("bad");
  if(o.users!==undefined&&!(Array.isArray(o.users)&&o.users.every(validUser))) throw new Error("bad");
- return {subs:o.subs,lastBackup:isDate(o.lastBackup)?o.lastBackup:null,rev:String(o.rev||""),saved:Number(o.saved)||0,users:o.users===undefined?[]:o.users,log:Array.isArray(o.log)?o.log.filter(validLog).slice(-3000):[],settings:(o.settings&&typeof o.settings==="object"&&!Array.isArray(o.settings))?o.settings:{}};
+ return {subs:o.subs,lastBackup:isDate(o.lastBackup)?o.lastBackup:null,rev:String(o.rev||""),saved:Number(o.saved)||0,users:o.users===undefined?[]:o.users,log:Array.isArray(o.log)?o.log.filter(validLog).slice(-3000):[],inbox:Array.isArray(o.inbox)?o.inbox.filter(e=>e&&typeof e.t==="number"&&typeof e.to==="string").slice(-500):[],settings:(o.settings&&typeof o.settings==="object"&&!Array.isArray(o.settings))?o.settings:{}};
 }
 async function readText(folder,name){
  try{return await (await (await folder.getFileHandle(name)).getFile()).text();}
@@ -263,7 +265,7 @@ async function openFolder(handle){
   else{
    /* مكان جديد: ننقل بيانات النسخة السابقة من المتصفح إن وجدت */
    let old=[];try{const o=JSON.parse(localStorage.getItem(KEY));if(validSubs(o?.subs))old=o.subs;}catch(e){}
-   db={subs:[],lastBackup:null,rev:"",saved:0,users:[],settings:{},log:[]};
+   db={subs:[],lastBackup:null,rev:"",saved:0,users:[],settings:{},log:[],inbox:[]};
    if(!await commit(n=>{n.subs=old;})) throw new Error("write");
   }
   if(!cloud){try{await idb("readwrite",s=>s.put(handle,"dir"));}catch(e){}}
@@ -555,11 +557,26 @@ function formDialog({title,intro="",fields,preview,validate,ok}){
  });
 }
 const fmtTs=t=>{try{return `<span class="ltr">${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuwait",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date(t))}</span>`;}catch(e){return new Date(t).toLocaleString();}};
-const KN={fz:"تجميد",rs:"استئناف",del:"حذف"};
+const KN={fz:"تجميد",rs:"استئناف",del:"حذف",ed:"تعديل"};
 const isAdmin=()=>user?.role==="admin";
 const reqTs=r=>r.ts?fmtTs(r.ts):fmt(r.at||today());
-function reqList(){const a=[];for(const s of db.subs){if(s.fzReq)a.push({k:"fz",s,r:s.fzReq});if(s.rsReq)a.push({k:"rs",s,r:s.rsReq});if(s.delReq)a.push({k:"del",s,r:s.delReq});}return a;}
-const reqText=q=>q.k==="fz"?`❄️ تجميد من ${fmt(q.r.from)} ${q.r.days?`لمدة ${q.r.days} يوم`:"(مفتوح)"}${q.r.reason?` — ${esc(q.r.reason)}`:""}`:q.k==="rs"?`▶️ استئناف بتاريخ ${fmt(q.r.to)}`:q.r.scope==="member"?"🗑️ حذف العضو وكل اشتراكاته":`🗑️ حذف اشتراك (${fmt(q.s.start)} ← ${fmt(q.s.end)})`;
+function reqList(){const a=[];for(const s of db.subs){if(s.fzReq)a.push({k:"fz",s,r:s.fzReq});if(s.rsReq)a.push({k:"rs",s,r:s.rsReq});if(s.delReq)a.push({k:"del",s,r:s.delReq});if(s.edReq)a.push({k:"ed",s,r:s.edReq});}return a;}
+const reqText=q=>q.k==="ed"?`✏️ تعديل بيانات:<br>${String(q.r.ch||"").split("؛").map(x=>"• "+esc(x.trim())).join("<br>")}`:q.k==="fz"?`❄️ تجميد من ${fmt(q.r.from)} ${q.r.days?`لمدة ${q.r.days} يوم`:"(مفتوح)"}${q.r.reason?` — ${esc(q.r.reason)}`:""}`:q.k==="rs"?`▶️ استئناف بتاريخ ${fmt(q.r.to)}`:q.r.scope==="member"?"🗑️ حذف العضو وكل اشتراكاته":`🗑️ حذف اشتراك (${fmt(q.s.start)} ← ${fmt(q.s.end)})`;
+const seenKey=()=>"clubSeen_"+(user?.id||"");
+const getSeen=()=>{try{return +localStorage.getItem(seenKey())||0;}catch(e){return 0;}};
+const myNotes=()=>(db.inbox||[]).filter(e=>e.to===user?.name).sort((a,b)=>b.t-a.t);
+const noticeCount=()=>user&&!isAdmin()?myNotes().filter(e=>e.t>getSeen()).length:0;
+function noticesPage(){
+ const seen=getSeen(), mine=reqList().filter(q=>q.r.by===user.name).sort((a,b)=>(b.r.ts||0)-(a.r.ts||0)), notes=myNotes().slice(0,100);
+ main.innerHTML=`<h2>🔔 التبليغات</h2><p class="note">هنا تشوف إجراءاتك اللي أرسلتها للحساب الرئيسي، وإذا وافق عليها أو رفضها.</p>
+ <h3>⏳ بانتظار الموافقة (${mine.length})</h3>
+ ${table(["العضو","الإجراء","وقت الإرسال","الحالة"],mine.map(q=>`<tr class="s yellow"><td><b>${esc(q.s.name)}</b><br>رقم ${esc(q.s.no)}</td><td>${reqText(q)}</td><td>${reqTs(q.r)}</td><td>${badge("yellow","⏳ بانتظار الموافقة")}</td></tr>`),"ما عندك أي إجراء معلّق.")}
+ <h3>📬 قرارات الحساب الرئيسي</h3>
+ ${table(["الوقت","العضو","الإجراء","القرار"],notes.map(e=>`<tr class="s ${e.ok?"green":"red"}"><td>${fmtTs(e.t)}${e.t>seen?` ${badge("blue","جديد")}`:""}</td><td><b>${esc(e.who)}</b></td><td>${esc(e.txt)}</td><td>${e.ok?badge("green","✅ تمت الموافقة"):badge("red","✖ تم الرفض")}<br><span class="note">${esc(e.by||"")}</span></td></tr>`),"لا توجد قرارات بعد.")}`;
+ try{localStorage.setItem(seenKey(),String(Date.now()));}catch(e){}
+ applyNav();
+}
+const plain=h=>String(h).replace(/<br>/g," — ").replace(/<[^>]+>/g,"");
 function pendingPanel(){
  const l=reqList();if(!l.length) return "";
  return `<h3>⏳ طلبات بانتظار موافقة الحساب الرئيسي (${l.length})</h3>`+table(["العضو","الطلب","الطالب","الوقت","الإجراءات"],l.map(q=>`<tr class="s yellow"><td><b>${esc(q.s.name)}</b><br>رقم ${esc(q.s.no)}</td><td>${reqText(q)}</td><td>${esc(q.r.by)}</td><td>${reqTs(q.r)}</td><td>${isAdmin()?`<button class="good" data-rvok="${q.k}:${q.s.id}">✅ موافقة</button><button class="danger" data-rvno="${q.k}:${q.s.id}">✖ رفض</button>`:badge("yellow","⏳ بانتظار الموافقة")}</td></tr>`),"");
@@ -619,10 +636,11 @@ async function reviewReq(key,yes){
  if(!isAdmin()) return;
  const [k,id]=key.split(":"), s=db.subs.find(x=>x.id===id), r=s&&s[k+"Req"]; if(!r) return;
  const info=`العضو: <b>${esc(s.name)}</b> (${esc(s.no)})<br>${reqText({k,s,r})}<br>الطالب: ${esc(r.by)} — ${reqTs(r)}`;
- const clear=n=>{delete n.subs.find(x=>x.id===id)[k+"Req"];};
+ const note=(n,ok)=>{n.inbox=[...(n.inbox||[]),{t:Date.now(),to:r.by,k,ok,who:`${s.name} (${s.no})`,txt:plain(reqText({k,s,r})),by:user.name}].slice(-500);};
+ const clear=n=>{delete n.subs.find(x=>x.id===id)[k+"Req"];note(n,false);};
  if(!yes){
   if(!await ask({title:"✖ رفض الطلب",body:info,ok:"نعم، ارفض",danger:true})) return;
-  if(await commit(clear,`رفض طلب ${KN[k]} — ${nm(s)} [الطالب: ${r.by}]`)){flash="تم رفض الطلب";render();}
+  if(await commit(clear,`رفض طلب ${KN[k]} — ${nm(s)} [الطالب: ${r.by}]`)){if(k==="ed")await cleanAtt(r.written||[]);flash="تم رفض الطلب";render();}
   return;
  }
  const m=members().find(x=>x.no===s.no);
@@ -630,20 +648,26 @@ async function reviewReq(key,yes){
   const last=(m.freezes||[]).slice(-1)[0], min=last?.to&&last.to>m.start?last.to:m.start;
   if(m.id!==id||m.frozen||r.from<min||r.from>m.end){alert("ما يمكن تطبيق الطلب لأن حالة الاشتراك تغيّرت. ارفض الطلب وسجّله من جديد.");return;}
   if(!await ask({title:"✅ الموافقة على التجميد",body:info,ok:"نعم، وافق وجمّد"})) return;
-  if(await commit(n=>{const x=n.subs.find(y=>y.id===id);delete x.fzReq;
+  if(await commit(n=>{const x=n.subs.find(y=>y.id===id);delete x.fzReq;note(n,true);
     if(r.days){x.freezes=[...(x.freezes||[]),{from:r.from,to:addDays(r.from,r.days),days:r.days,reason:r.reason}];x.end=addDays(x.end,r.days);}
     else x.freezes=[...(x.freezes||[]),{from:r.from,to:null,days:0,reason:r.reason}];},`موافقة على تجميد ${nm(s)} من ${dmy(r.from)} ${r.days?`لمدة ${r.days} يوم`:"مفتوح"} [الطالب: ${r.by}]`)){flash=`تمت الموافقة وتجميد ${s.name}`;render();}
+ }else if(k==="ed"){
+  const nr=r.rec;
+  if(!nr||nr.id!==id||s.end!==r.be||(s.freezes||[]).length!==r.bf||(nr.no!==s.no&&db.subs.some(x=>x.no===nr.no))){alert("ما يمكن تطبيق التعديل لأن بيانات العضو تغيّرت بعد إرسال الطلب (أو رقم العضوية صار مستخدماً). ارفض الطلب وخلّ الموظف يعدّل من جديد.");return;}
+  if(!await ask({title:"✅ الموافقة على التعديل",body:info,ok:"نعم، وافق وعدّل"})) return;
+  const old=Object.values(s.att||{});
+  if(await commit(n=>{n.subs=n.subs.map(x=>x.id===id?{...nr,fzReq:x.fzReq,rsReq:x.rsReq,delReq:x.delReq}:x.no===s.no?{...x,name:nr.name,no:nr.no}:x);note(n,true);},`موافقة على تعديل ${nm(s)}: ${r.ch} [الطالب: ${r.by}]`)){await cleanAtt(old);flash=`تمت الموافقة وتعديل ${nr.name}`;render();}
  }else if(k==="rs"){
   const f=m?.frozen;
   if(m.id!==id||!f){alert("الاشتراك لم يعد مجمّداً. ارفض الطلب.");return;}
   const to=isDate(r.to)&&r.to>=f.from&&r.to<=today()?r.to:today();
   if(!await ask({title:"✅ الموافقة على الاستئناف",body:info,ok:"نعم، وافق واستأنف"})) return;
-  if(await commit(n=>applyResume(n,id,to),`موافقة على استئناف ${nm(s)} بتاريخ ${dmy(to)} [الطالب: ${r.by}]`)){flash=`تمت الموافقة واستئناف ${s.name}`;render();}
+  if(await commit(n=>{applyResume(n,id,to);note(n,true);},`موافقة على استئناف ${nm(s)} بتاريخ ${dmy(to)} [الطالب: ${r.by}]`)){flash=`تمت الموافقة واستئناف ${s.name}`;render();}
  }else{
   const match=r.scope==="member"?(x=>x.no===s.no):(x=>x.id===id);
   const files=db.subs.filter(match).flatMap(x=>Object.values(x.att||{}));
   if(!await ask({title:"✅ الموافقة على الحذف",body:info+"<p><b style='color:var(--red)'>لا يمكن التراجع من داخل البرنامج.</b></p>",ok:"🗑️ نعم، وافق واحذف",danger:true})) return;
-  if(await commit(n=>{n.subs=n.subs.filter(x=>!match(x));},`موافقة على حذف ${r.scope==="member"?"العضو وكل اشتراكاته":"اشتراك"} ${nm(s)} [الطالب: ${r.by}]`)){await cleanAtt(files);flash="تمت الموافقة والحذف";render();}
+  if(await commit(n=>{n.subs=n.subs.filter(x=>!match(x));note(n,true);},`موافقة على حذف ${r.scope==="member"?"العضو وكل اشتراكاته":"اشتراك"} ${nm(s)} [الطالب: ${r.by}]`)){await cleanAtt(files);flash="تمت الموافقة والحذف";render();}
  }
 }
 /* سجل العمليات: للحساب الرئيسي فقط */
@@ -663,7 +687,7 @@ const PERMS=[["add","تسجيل عضويات جديدة وتجديدها","تس�
 let user=null, loginFails=0, lockUntil=0, idleTimer=null, IDLE_MS=20*60*1000;
 const validUser=u=>u&&typeof u.id==="string"&&/^[a-z0-9]+$/.test(u.id)&&typeof u.username==="string"&&typeof u.name==="string"&&typeof u.salt==="string"&&typeof u.hash==="string"&&["admin","staff"].includes(u.role)&&(u.perms===undefined||(u.perms&&typeof u.perms==="object"))&&(u.rec===undefined||(u.rec&&typeof u.rec.salt==="string"&&typeof u.rec.hash==="string"));
 const can=p=>!!user&&(user.role==="admin"||!!user.perms?.[p]);
-const PAGE_PERM={form:()=>can("add")||can("edit"),wa:()=>can("wa"),reports:()=>can("reports"),backup:()=>can("storage"),users:()=>user?.role==="admin",log:()=>user?.role==="admin"};
+const PAGE_PERM={form:()=>can("add")||can("edit"),wa:()=>can("wa"),reports:()=>can("reports"),backup:()=>can("storage"),users:()=>user?.role==="admin",log:()=>user?.role==="admin",notices:()=>user?.role!=="admin"};
 const pageOk=p=>!PAGE_PERM[p]||PAGE_PERM[p]();
 const NEED={renew:"add",edit:"edit",del:"del",delm:"del",freeze:"freeze",resume:"freeze",card:"cards",wa:"wa",open:"files"};
 async function pwHash(pw,salt){
@@ -678,6 +702,7 @@ const goodUser=v=>/^[a-z0-9_.@-]{3,30}$/.test(v);
 function hideNav(){$$("nav button[data-page]").forEach(b=>b.hidden=true);$("#who").hidden=true;}
 function applyNav(){
  $$("nav button[data-page]").forEach(b=>{const p=b.dataset.page;b.hidden=p==="form"?!can("add"):!pageOk(p);});
+ {const nb=$('nav [data-page=notices]');if(nb){const c=noticeCount();nb.textContent=c?`🔔 التبليغات (${c})`:"🔔 التبليغات";nb.classList.toggle("alertbtn",!!c);}}
  $("#who").hidden=false;$("#whoname").textContent=`👤 ${user.name}${user.role==="admin"?" (رئيسي)":""}`;
 }
 function touch(){clearTimeout(idleTimer);if(user)idleTimer=setTimeout(()=>{if(user&&!busy&&!$("dialog")){user=null;page="home";render();}else touch();},IDLE_MS);}
@@ -1133,7 +1158,7 @@ function render(){
  applyNav();
  if(!pageOk(page)) page="home";
  $$("nav button[data-page]").forEach(b=>b.classList.toggle("on",b.dataset.page===page));
- ({home,form,list:listPage,wa:waPage,reports,backup,history:historyPage,users:usersPage,log:logPage})[page]();
+ ({home,form,list:listPage,wa:waPage,reports,backup,history:historyPage,users:usersPage,log:logPage,notices:noticesPage})[page]();
  main.insertAdjacentHTML("afterbegin",(flash?`<div class="msg green">✅ ${esc(flash)}${savedId&&can("cards")?` <button data-card="${savedId}">🪪 طباعة البطاقة</button>`:""}</div>`:""));
  flash="";savedId="";
  loadPhotos();
@@ -1274,6 +1299,9 @@ function form(){
    if(!changes.length){draft=null;flash="لا يوجد تغيير";viewNo=rec.no;go("history");return;}
    if(!await ask({title:"✏️ تأكيد التعديل",body:`سيتم تعديل بيانات <b>${esc(orig.name)}</b>:<ul>${changes.join("")}</ul>`})) return;
   }
+  if(orig&&!isAdmin()){
+   if(orig.edReq){alert("يوجد طلب تعديل سابق لهذا الاشتراك بانتظار الموافقة.");return;}
+  }
   if(!orig){rec.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);rec.created=Date.now();}
   $("#save").disabled=true;
   const written=[];
@@ -1282,9 +1310,16 @@ function form(){
    await combineDocs(files,rec,redo);
    for(const [k,file] of Object.entries(files)){const name=`${rec.id}-${k}-${Date.now()}.${ext(file)}`;written.push(name);await putAtt(name,file);rec.att[k]=name;}
   }catch(e){await cleanAtt(written);alert("⚠️ تعذر حفظ المرفقات، لذلك لم يتم الحفظ.");$("#save").disabled=false;return;}
+  if(orig&&!isAdmin()){
+   delete rec.edReq;
+   const okq=await commit(n=>{n.subs.find(x=>x.id===rec.id).edReq={rec,written,ch:chLog,be:orig.end,bf:(orig.freezes||[]).length,by:user.name,at:today(),ts:Date.now()};},`طلب تعديل بيانات ${orig.name} (${orig.no}): ${chLog}`);
+   if(!okq){await cleanAtt(written);$("#save")&&($("#save").disabled=false);return;}
+   savedId="";draft=null;flash="أُرسل طلب التعديل للحساب الرئيسي، ولن يُطبَّق إلا بعد موافقته";viewNo=rec.no;go("history");return;
+  }
   const ok=await commit(n=>{
    if(!orig){n.subs.push(rec);return;}
    /* الاسم ورقم العضوية يتوحدان في كل سجلات العضو */
+   delete rec.edReq;
    n.subs=n.subs.map(s=>s.id===rec.id?rec:s.no===orig.no?{...s,name:rec.name,no:rec.no}:s);
   },orig?`تعديل بيانات ${orig.name} (${orig.no}): ${chLog}`:rec.type==="renew"?`تجديد اشتراك ${rec.name} (${rec.no}) — ${plan(rec.months)} من ${dmy(rec.start)} إلى ${dmy(rec.end)}`:`تسجيل عضوية جديدة ${rec.name} (${rec.no}) — ${plan(rec.months)} من ${dmy(rec.start)} إلى ${dmy(rec.end)}`);
   if(!ok){await cleanAtt(written);$("#save")&&($("#save").disabled=false);return;}
