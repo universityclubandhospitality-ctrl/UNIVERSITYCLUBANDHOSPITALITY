@@ -314,7 +314,7 @@ function gate(){
 }
 
 /* المرفقات (اختيارية): ملفات داخل مجلد «المرفقات»، والسجل يحفظ اسم الملف فقط */
-const ATTDIR="المرفقات", ATT=[["photo","الصورة الشخصية"],["civil","البطاقة المدنية"],["uni","الهوية الجامعية"],["medical","الكشف الطبي"]];
+const ATTDIR="المرفقات", ATT=[["photo","الصورة الشخصية"],["civil","البطاقة المدنية (الأمام)"],["civilb","البطاقة المدنية (الخلف)"],["uni","الهوية الجامعية (الأمام)"],["unib","الهوية الجامعية (الخلف)"],["medical","الكشف الطبي"]];
 const FILE_OK=/^[\w-]+\.(jpg|jpeg|png|webp|gif|pdf)$/i;
 const validAtt=a=>a===undefined||(a&&typeof a==="object"&&Object.values(a).every(v=>typeof v==="string"&&FILE_OK.test(v)));
 const validLog=e=>e&&Number.isFinite(e.t)&&typeof e.a==="string"&&typeof e.u==="string";
@@ -355,7 +355,7 @@ async function putAtt(name,file){
 }
 /* تمسح الملفات التي لم يعد يستخدمها أي سجل */
 /* تجميع المستندات (مدنية + جامعية + كشف طبي) في صفحة A4 واحدة بدل ملفات منفصلة */
-const DOCK=["civil","uni","medical"], ATTV=[...ATT,["docs","المستندات (صفحة A4 واحدة)"]];
+const DOCK=["civil","civilb","uni","unib","medical"], ATTV=[...ATT,["docs","المستندات (صفحة A4 واحدة)"]];
 async function combineDocs(files,rec,redo){
  const had=!!rec.att.docs, isImg=n=>/\.(jpe?g|png|webp)$/i.test(n||"");
  if(had&&!redo&&!DOCK.some(k=>files[k])) return;
@@ -1237,7 +1237,7 @@ function form(){
   const chosen=d.files?.[k], inDocs=!d.att?.[k]&&d.att?.docs&&d.dm?.[k], saved=d.att?.[k]||(inDocs?d.att.docs:"");
   return `<div><b>${t}</b><br><span class="note">${chosen?"📎 "+esc(chosen.name):inDocs?"✅ ضمن الصفحة المجمّعة (تقدر تغيّره وحده)":saved?"✅ يوجد ملف محفوظ":"لا يوجد"}</span>
   <div class="choices"><label class="choice pickf">${chosen||saved?"تغيير الملف":"➕ إضافة ملف"}<input type="file" data-att="${k}" accept="${k==="photo"?".jpg,.jpeg,.png,.webp":".jpg,.jpeg,.png,.webp,.gif,.pdf"}"></label>
-  ${saved&&!chosen&&can("files")?`<button type="button" data-open="${saved}" data-title="${inDocs?ATTV[4][1]:t}">عرض</button>`:""}${chosen||saved?`<button type="button" class="danger" data-drop="${k}">إزالة</button>`:""}</div></div>`;}).join("")}${d.att?.docs?`<div><b>${ATTV[4][1]}</b><br><span class="note">✅ المستندات مجمّعة في صفحة واحدة</span><div class="choices">${can("files")?`<button type="button" data-open="${d.att.docs}" data-title="${ATTV[4][1]}">عرض</button>`:""}<button type="button" class="danger" data-drop="docs">إزالة</button></div></div>`:""}</div><p class="note">💡 إذا رفعت صورتين أو أكثر من (البطاقة المدنية، الهوية الجامعية، الكشف الطبي) تُجمع تلقائياً عند الحفظ في صفحة A4 واحدة لتوفير المساحة. ملفات PDF تبقى كما هي. وتقدر تغيّر أو تزيل مستنداً واحداً وتنعاد الصفحة تلقائياً.</p></div>
+  ${saved&&!chosen&&can("files")?`<button type="button" data-open="${saved}" data-title="${inDocs?ATTV.find(a=>a[0]==="docs")[1]:t}">عرض</button>`:""}${chosen||saved?`<button type="button" class="danger" data-drop="${k}">إزالة</button>`:""}</div></div>`;}).join("")}${d.att?.docs?`<div><b>${ATTV.find(a=>a[0]==="docs")[1]}</b><br><span class="note">✅ المستندات مجمّعة في صفحة واحدة</span><div class="choices">${can("files")?`<button type="button" data-open="${d.att.docs}" data-title="${ATTV.find(a=>a[0]==="docs")[1]}">عرض</button>`:""}<button type="button" class="danger" data-drop="docs">إزالة</button></div></div>`:""}</div><p class="note">💡 إذا رفعت صورتين أو أكثر من (البطاقة المدنية أمام وخلف، الهوية الجامعية أمام وخلف، الكشف الطبي) تُجمع تلقائياً عند الحفظ في صفحة A4 واحدة لتوفير المساحة. ملفات PDF تبقى كما هي. وتقدر تغيّر أو تزيل مستنداً واحداً وتنعاد الصفحة تلقائياً.</p></div>
  <div id="need" class="msg yellow"></div>
  <div class="row"><button class="primary" type="submit" id="save">💾 حفظ</button><button type="button" id="clear">${d.id?"إلغاء":"مسح النموذج"}</button></div></form>`;
  const f=$("#f");
