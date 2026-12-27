@@ -854,7 +854,7 @@ function userDialog(id){
  const u=id?db.users.find(x=>x.id===id):null, isAdmin=u?.role==="admin", d=document.createElement("dialog");
  d.innerHTML=`<form><h2>${u?"✏️ تعديل مستخدم":"➕ مستخدم جديد"}</h2>
  <label>الاسم الظاهر<input name="name" value="${esc(u?.name||"")}"></label>
- <label>اسم المستخدم (إنجليزي)<input name="username" dir="ltr" value="${esc(u?.username||"")}" ${u?"readonly":""}></label>
+ <label>اسم المستخدم (إنجليزي)<input name="username" dir="ltr" value="${esc(u?.username||"")}"></label>
  <label>${u?"رقم سري جديد (اتركه فارغاً للإبقاء على الحالي)":"الرقم السري (٤ خانات أو أكثر)"}<input name="pw" type="password" autocomplete="new-password"></label>
  ${isAdmin?"":`<h3 style="margin:1rem 0 0">الصلاحيات</h3>${PERMS.map(([k,t])=>`<label class="chk"><input type="checkbox" name="p_${k}" ${u?.perms?.[k]?"checked":""}> ${t}</label>`).join("")}
  <label class="chk"><input type="checkbox" name="off" ${u?.off?"checked":""}> <b>إيقاف الحساب</b></label>`}
@@ -866,17 +866,17 @@ function userDialog(id){
   e.preventDefault();
   const m=$(".msg",d),bad=t=>{m.hidden=false;m.textContent="⚠️ "+t;},name=q("name").value.trim(),un=cleanName(q("username").value),pw=q("pw").value;
   if(!name) return bad("اكتب الاسم.");
-  if(!u&&!goodUser(un)) return bad("اسم المستخدم لازم يكون إنجليزي (حروف وأرقام) من ٣ خانات إلى ٣٠.");
-  if(!u&&db.users.some(x=>x.username===un)) return bad("اسم المستخدم مستخدم لحساب آخر.");
+  if(!goodUser(un)) return bad("اسم المستخدم لازم يكون إنجليزي (حروف وأرقام) من ٣ خانات إلى ٣٠.");
+  if(db.users.some(x=>x.username===un&&x.id!==u?.id)) return bad("اسم المستخدم مستخدم لحساب آخر.");
   if((!u||pw)&&latin(pw).length<4) return bad("الرقم السري قصير (٤ خانات على الأقل).");
   const perms=isAdmin?{}:Object.fromEntries(PERMS.map(([k])=>[k,q("p_"+k).checked])), off=isAdmin?false:q("off").checked;
   let salt=u?.salt, hash=u?.hash;
   if(pw){salt=newSalt();hash=await pwHash(pw,salt);}
   const nid=u?.id||newId();
   const ok=await commit(n=>{
-   if(u) n.users=n.users.map(x=>x.id===u.id?{...x,name,perms,off,salt,hash}:x);
+   if(u) n.users=n.users.map(x=>x.id===u.id?{...x,name,username:un,perms,off,salt,hash}:x);
    else n.users=[...n.users,{id:nid,username:un,name,salt,hash,role:"staff",perms,off,created:Date.now()}];
-  },(u?"تعديل حساب المستخدم ":"إضافة حساب مستخدم ")+name+" ("+un+")");
+  },(u?"تعديل حساب المستخدم ":"إضافة حساب مستخدم ")+name+" ("+un+")"+(u&&u.username!==un?` — تغيير اسم المستخدم من ${u.username} إلى ${un}`:"")+(u&&u.name!==name?` — تغيير الاسم من ${u.name} إلى ${name}`:"")+(pw?" — تغيير الرقم السري":""));
   if(ok){end();flash=u?"تم حفظ التعديل":"تمت إضافة المستخدم";render();}
  };
  d.showModal();
