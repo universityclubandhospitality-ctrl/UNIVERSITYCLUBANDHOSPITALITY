@@ -314,7 +314,7 @@ function gate(){
 }
 
 /* المرفقات (اختيارية): ملفات داخل مجلد «المرفقات»، والسجل يحفظ اسم الملف فقط */
-const ATTDIR="المرفقات", ATT=[["photo","الصورة الشخصية"],["civil","البطاقة المدنية (الأمام)"],["civilb","البطاقة المدنية (الخلف)"],["uni","الهوية الجامعية (الأمام)"],["unib","الهوية الجامعية (الخلف)"],["medical","الكشف الطبي"]];
+const ATTDIR="المرفقات", ATT=[["photo","الصورة الشخصية"],["civil","البطاقة المدنية (الأمام)"],["civilb","البطاقة المدنية (الخلف)"],["civilx","البطاقة المدنية (أمام وخلف بصورة واحدة)"],["uni","الهوية الجامعية (الأمام)"],["unib","الهوية الجامعية (الخلف)"],["unix","الهوية الجامعية (أمام وخلف بصورة واحدة)"],["medical","الكشف الطبي"]];
 const FILE_OK=/^[\w-]+\.(jpg|jpeg|png|webp|gif|pdf)$/i;
 const validAtt=a=>a===undefined||(a&&typeof a==="object"&&Object.values(a).every(v=>typeof v==="string"&&FILE_OK.test(v)));
 const validLog=e=>e&&Number.isFinite(e.t)&&typeof e.a==="string"&&typeof e.u==="string";
@@ -355,7 +355,7 @@ async function putAtt(name,file){
 }
 /* تمسح الملفات التي لم يعد يستخدمها أي سجل */
 /* تجميع المستندات (مدنية + جامعية + كشف طبي) في صفحة A4 واحدة بدل ملفات منفصلة */
-const DOCK=["civil","civilb","uni","unib","medical"], ATTV=[...ATT,["docs","المستندات (صفحة A4 واحدة)"]];
+const DOCK=["civil","civilb","civilx","uni","unib","unix","medical"], EXCL={civil:["civilx"],civilb:["civilx"],civilx:["civil","civilb"],uni:["unix"],unib:["unix"],unix:["uni","unib"]}, ATTV=[...ATT,["docs","المستندات (صفحة A4 واحدة)"]];
 async function combineDocs(files,rec,redo){
  const had=!!rec.att.docs, isImg=n=>/\.(jpe?g|png|webp)$/i.test(n||"");
  if(had&&!redo&&!DOCK.some(k=>files[k])) return;
@@ -386,7 +386,7 @@ async function combineDocs(files,rec,redo){
   it.rect={x:Math.round(px),y:Math.round(by+CAP),w:Math.floor(w),h:Math.floor(h)};
   return h+CAP;
  };
- const wide=src.filter(i=>i.bmp.height<=i.bmp.width), tall=src.filter(i=>i.bmp.height>i.bmp.width);
+ const both=src.filter(i=>/x$/.test(i.k)), rest=src.filter(i=>!/x$/.test(i.k)), wide=rest.filter(i=>i.bmp.height<=i.bmp.width), tall=rest.filter(i=>i.bmp.height>i.bmp.width);
  let y=M;
  const cw=(IW-G)/2;
  for(let i=0;i<wide.length;i+=2){
@@ -394,6 +394,7 @@ async function combineDocs(files,rec,redo){
   if(row.length===2){const hs=row.map(it=>Math.min(1300,cw*it.bmp.height/it.bmp.width)+CAP),rh=Math.max(...hs);row.forEach((it,j)=>draw(it,M+(1-j)*(cw+G),y,cw,rh));y+=rh+G;}
   else{const it=row[0],bw=tall.length||wide.length>1?cw:IW,rh=Math.min(1300,bw*it.bmp.height/it.bmp.width)+CAP;draw(it,M+(IW-bw)/2,y,bw,rh);y+=rh+G;}
  }
+ for(const it of both){const rh=Math.min(1000,IW*it.bmp.height/it.bmp.width+CAP);draw(it,M,y,IW,rh);y+=rh+G;}
  if(tall.length){const th=(H-M-y-G*(tall.length-1))/tall.length;tall.forEach(it=>{draw(it,M,y,IW,th);y+=th+G;});}
  done();
  const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.9));
@@ -1263,15 +1264,18 @@ function form(){
   if(!bad&&k==="photo"){try{await loadPix(file);}catch(e){bad=true;}}
   if(bad){alert("ملف غير مناسب. المسموح صور JPG أو PNG (أو PDF لغير الصورة الشخصية) بحجم لا يتجاوز 15 ميجا.");return;}
   file=await shrinkImg(file);
+  for(const o of EXCL[k]||[]) dropK(o);
   d.files={...d.files,[k]:file};
   const y=window.scrollY; form(); window.scrollTo(0,y);
  });
- $$("[data-drop]",f).forEach(b=>b.onclick=()=>{
-  const k=b.dataset.drop;
+ function dropK(k){
   if(d.files?.[k]){d.files={...d.files};delete d.files[k];}
   else if(k==="docs"){d.att={...d.att};delete d.att.docs;d.dm=undefined;d.redoDocs=false;}
   else if(!d.att?.[k]&&d.att?.docs&&d.dm?.[k]){d.dm={...d.dm};delete d.dm[k];d.redoDocs=true;}
-  else {d.att={...d.att};delete d.att[k];}
+  else if(d.att?.[k]){d.att={...d.att};delete d.att[k];}
+ }
+ $$("[data-drop]",f).forEach(b=>b.onclick=()=>{
+  dropK(b.dataset.drop);
   const y=window.scrollY; form(); window.scrollTo(0,y);
  });
  const pick=$("#pick");
