@@ -814,9 +814,9 @@ function authPage(){
  <label>تأكيد الرقم السري<input id="ap2" type="password" autocomplete="new-password"></label>
  <div class="full" id="aerr"></div><div class="full"><button class="primary" id="ago">إنشاء الحساب</button></div></div>`
  :`<h2>🔐 تسجيل الدخول</h2>
- <div class="panel form" style="max-width:36rem"><label>اسم المستخدم<input id="au" dir="ltr" autocomplete="username"></label>
+ <div class="panel form" style="max-width:36rem"><label>اسم المستخدم<input id="au" dir="ltr" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
  <label>الرقم السري<input id="ap" type="password" autocomplete="current-password"></label>
- <div class="full" id="aerr"></div><div class="full"><button class="primary" id="ago">دخول</button> <button id="forgot">🔑 نسيت اسم المستخدم أو الرقم السري؟</button></div></div>`;
+ <div class="full" id="aerr"></div><div class="full"><button class="primary" id="ago">دخول</button> <button id="forgot">🔑 نسيت اسم المستخدم أو الرقم السري؟</button></div><p class="note full">${dir instanceof CloudDir?"☁️ البيانات من جوجل درايف":"📁 البيانات من مجلد الجهاز"} — عدد الحسابات: ${db.users.length} — عدد الاشتراكات: ${db.subs.length}${db.saved?" — آخر حفظ: "+stamp(db.saved):""}</p></div>`;
  const err=t=>{$("#aerr").innerHTML=t?`<div class="msg red">⚠️ ${t}</div>`:"";};
  const go1=async()=>{
   const un=cleanName($("#au").value), pw=$("#ap").value;
