@@ -997,7 +997,7 @@ async function setLogo(file){
 }
 
 /* ===== جوجل درايف: يتصرف مثل مجلد عادي، فبقية البرنامج لا تفرق بينهما ===== */
-const CLOUD_URL="https://script.google.com/macros/s/AKfycbxmJZSaj9x7NXHR8jnQ3N8RFylY1JsTJBp5O7oCX3i7-F-rbCUEvKB0RmUcOGFcQlw/exec";
+const CLOUD_URL="https://script.google.com/macros/s/AKfycbxoIq9vbxDKtaiRjPwmrTqfc_205bjmvk8aouT7kLQIxUQx7JAF8tOzoSSrQpGItQFELg/exec";
 const CLOUD_ERR={unauthorized:"كلمة السر غير صحيحة.",network:"تعذر الاتصال بجوجل درايف. تأكد من الإنترنت، ومن أن «من لديه حق الوصول» = «أي شخص» في إعدادات النشر.",badresp:"رد غير متوقع من الرابط. تأكد أنه رابط تطبيق الويب وينتهي بـ /exec.",oldscript:"السكربت قديم. الصق الكود الجديد في جوجل سكربت ثم انشر «إصدار جديد»."};
 let netCount=0, netNote="", memCfg=null;
 function netBusy(d){netCount+=d;const n=$("#net");if(!n)return;n.hidden=netCount<=0&&!netNote;n.textContent=netNote||"⏳ جارٍ التواصل مع جوجل درايف…";}
