@@ -309,10 +309,17 @@ function gate(){
  <div class="form"><label>رابط السكربت<input id="cu" dir="ltr" value="${esc(c?.url||CLOUD_URL)}"></label>
  <label>كلمة السر (TOKEN)<input id="ct" type="password" dir="ltr" autocomplete="off" value="${esc(c?.token||"")}"></label></div>
  <label style="flex-direction:row;align-items:center;gap:.6rem;margin-top:.8rem"><input type="checkbox" id="cr" checked style="width:auto"> تذكر الاتصال على هذا الجهاز (لا تفعّلها على جهاز مشترك)</label>
- <div class="row" style="margin-top:1rem"><button class="primary" id="cc">☁️ اتصال</button>${lsGet("uniclub.cloud")?`<button id="cf">🧹 نسيان الاتصال المحفوظ</button>`:""}</div></div>
+ <div class="row" style="margin-top:1rem"><button class="primary" id="cc">☁️ اتصال</button><button id="cread">🔎 قراءة الرابط بالتفصيل</button>${lsGet("uniclub.cloud")?`<button id="cf">🧹 نسيان الاتصال المحفوظ</button>`:""}</div></div>
  <div class="panel"><h3 style="margin-top:0">📁 مجلد على هذا الجهاز — يعمل بدون إنترنت</h3>${!canLocal?"⚠️ هذا المتصفح لا يدعم الحفظ في مجلد. افتح الملف باستخدام <b>Google Chrome</b> أو <b>Microsoft Edge</b> على الكمبيوتر."
  :`<p class="note">لاستخدام نسخة محفوظة على الجهاز (مثلاً نسخة نزّلتها من جوجل درايف).</p><div class="row">
  ${lastDir?`<button class="good" id="again">📂 فتح المجلد «${esc(lastDir.name)}»</button>`:""}<button class="primary" id="choose">📁 اختيار مجلد</button></div>`}</div>`;
+ $("#cread").onclick=()=>{
+  const sp={I:"‹CAP-i›",l:"‹small-L›",0:"‹ZERO›",O:"‹CAP-o›",1:"‹ONE›"};
+  const t=[...$("#cu").value.trim()].map(ch=>sp[ch]?`<b style="color:#f5b942">${sp[ch]}</b>`:esc(ch)).join("");
+  const d=document.createElement("dialog");
+  d.innerHTML=`<h2>🔎 الرابط بالتفصيل</h2><p class="note">الأحرف الملتبسة مكتوبة بالكلمات. صوّر هذي الشاشة وأرسلها.</p><div dir="ltr" style="font-family:Consolas,Menlo,monospace;font-size:1.05rem;line-height:1.9;word-break:break-all;text-align:left">${t}</div><div class="row" style="margin-top:1rem"><button class="primary">تمام</button></div>`;
+  document.body.append(d);d.querySelector("button").onclick=()=>{d.close();d.remove();};d.showModal();
+ };
  $("#cc").onclick=()=>cloudConnect($("#cu").value,$("#ct").value,$("#cr").checked);
  $("#ct").onkeydown=e=>{if(e.key==="Enter")$("#cc").click();};
  if($("#cf")) $("#cf").onclick=()=>{memCfg=null;lsSet("uniclub.cloud",null);lsSet("uniclub.mode",null);gateError="";render();};
