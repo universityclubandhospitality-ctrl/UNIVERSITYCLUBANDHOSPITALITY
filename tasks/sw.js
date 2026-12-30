@@ -1,5 +1,5 @@
 // يحفظ نسخة من البرنامج على الجوال عشان يفتح حتى بدون إنترنت. البيانات نفسها تتزامن عبر جوجل سكريبت.
-const V = 'club-v2';
+const V = 'club-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

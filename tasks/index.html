@@ -668,7 +668,7 @@ async function doPdf(html, name){
   document.title = name.replace(/[\\/:*?"<>|]/g, '-');
   try { await doPrint(html); } finally { document.title = old; }
 }
-$('printOne').onclick = () => { const r = readForm(); doPrint(sheet(r) + imageSheets(r)); };
+$('printOne').onclick = () => { const r = readForm(); outFile(() => formPages([r]), `مهمة ${r.no || ''}`, () => doPrint(sheet(r) + imageSheets(r))); };
 
 /* ---------- السجل ---------- */
 function drawList(){
@@ -712,8 +712,8 @@ function preview(r){
   $('pv').showModal();
   $('pv').scrollTop = 0;
 }
-$('pvPdf').onclick = () => doPdf(sheet(viewed) + imageSheets(viewed), `مهمة ${viewed.no} - ${showDate(viewed.date).replaceAll('/','-')}`);
-$('pvPrint').onclick = () => doPrint(sheet(viewed) + imageSheets(viewed));
+$('pvPdf').onclick = () => outFile(() => formPages([viewed]), `مهمة ${viewed.no} - ${showDate(viewed.date).replaceAll('/','-')}`, () => doPdf(sheet(viewed) + imageSheets(viewed), `مهمة ${viewed.no} - ${showDate(viewed.date).replaceAll('/','-')}`));
+$('pvPrint').onclick = () => outFile(() => formPages([viewed]), `مهمة ${viewed.no}`, () => doPrint(sheet(viewed) + imageSheets(viewed)));
 $('pvClose').onclick = () => $('pv').close();
 
 /* ---------- التقارير ---------- */
@@ -737,22 +737,22 @@ function drawReport(){
   $('paper').innerHTML = reportHTML();
 }
 ['rType','rMonth','rFrom','rTo','rSubject','rDone'].forEach(id => $(id).onchange = drawReport);
-$('rPrint').onclick = () => doPrint(reportHTML());
+$('rPrint').onclick = () => outFile(reportPages, reportName(), () => doPrint(reportHTML()));
 function reportName(){
   const month = $('rType').value === 'month';
   return 'تقرير المهام ' + (month ? $('rMonth').value
     : `${showDate($('rFrom').value) || 'البداية'} إلى ${showDate($('rTo').value) || 'اليوم'}`.replaceAll('/','-'));
 }
-$('rPdf').onclick = () => doPdf(reportHTML(), reportName());
+$('rPdf').onclick = () => outFile(reportPages, reportName(), () => doPdf(reportHTML(), reportName()));
 $('rPrintAll').onclick = () => {
   const rows = reportRows();
   if (!rows.length) return alert('لا توجد مهام في هذه الفترة');
-  doPrint(rows.map(r => sheet(r) + imageSheets(r)).join(''));
+  outFile(() => formPages(rows), reportName() + ' - النماذج', () => doPrint(rows.map(r => sheet(r) + imageSheets(r)).join('')));
 };
 $('rPdfAll').onclick = () => {
   const rows = reportRows();
   if (!rows.length) return alert('لا توجد مهام في هذه الفترة');
-  doPdf(rows.map(r => sheet(r) + imageSheets(r)).join(''), reportName() + ' - النماذج');
+  outFile(() => formPages(rows), reportName() + ' - النماذج', () => doPdf(rows.map(r => sheet(r) + imageSheets(r)).join(''), reportName() + ' - النماذج'));
 };
 const options = list => '<option value="">الكل</option>' + list.map(o => `<option>${o}</option>`).join('');
 $('qDone').innerHTML = $('rDone').innerHTML = options(GROUPS.done.opts);
@@ -1594,6 +1594,43 @@ $('supDel').onclick = async () => {
   if (!confirm(`متأكد تبي تحذف المشرف ${s.name} من القائمة؟`)) return;
   settings.waSups = supers().filter(x => x !== s); pickSup(''); await saveSettings(); drawWA();
 };
+/* ---------- ايفون: الطباعة وحفظ PDF عبر المشاركة (window.print ما يشتغل في التطبيق المثبّت) ---------- */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function shareOverlay(files, label){
+  return new Promise(ok => {
+    const o = document.createElement('dialog');
+    o.style.cssText = 'border:0;background:transparent;padding:20px;max-width:100vw;max-height:100vh;width:100%;color:var(--text)';
+    o.innerHTML = `<div style="background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px;width:min(380px,100%);margin:auto;text-align:center">
+      <p style="margin:0 0 6px;font-weight:700">✅ ${esc(label)} جاهز</p>
+      <p class="hint" style="margin:0 0 14px">اضغط الزر وبتطلع نافذة المشاركة: احفظه بالملفات أو اطبعه أو أرسله.</p>
+      <button class="main" id="soGo" style="width:100%;font-size:1.1rem;padding:12px">📤 مشاركة / حفظ</button>
+      <button id="soNo" style="width:100%;margin-top:8px">إغلاق</button></div>`;
+    document.body.append(o); o.showModal();
+    const close = () => { o.close(); o.remove(); ok(); };
+    o.querySelector('#soNo').onclick = close;
+    o.querySelector('#soGo').onclick = async () => {
+      try {
+        if (navigator.canShare?.({files})) await navigator.share({files});
+        else { const u = URL.createObjectURL(files[0]); window.open(u, '_blank'); }
+        close();
+      } catch (e) { if (e.name !== 'AbortError') alert('تعذرت المشاركة: ' + (e.message || e)); }
+    };
+  });
+}
+async function outFile(getPages, name, fallback){
+  if (!IOS) return fallback();
+  document.body.style.cursor = 'progress';
+  try {
+    const jpegs = []; for (const html of await getPages()) jpegs.push(await pageToJpeg(html));
+    const file = new File([await makePDF(jpegs)], name.replace(/[\\/:*?"<>|]/g, '-') + '.pdf', {type:'application/pdf'});
+    document.body.style.cursor = '';
+    await shareOverlay([file], 'ملف PDF');
+  } catch (err) {
+    document.body.style.cursor = '';
+    if (confirm('تعذر تجهيز الملف (' + (err?.message || err) + ').\nتبي تجرب الطباعة العادية؟')) fallback();
+  }
+}
+
 /* ---------- تقرير نصي مفصّل (رسائل واتساب مرتبة) ---------- */
 const PART_LIMIT = 1700;
 const oneLine = t => String(t || '').replace(/\s*\n\s*/g, ' ، ').replace(/\s+/g, ' ').trim();
@@ -1695,7 +1732,7 @@ const toB64 = data => new Promise((ok, no) => {
 const fromB64 = async (b, type) => (await fetch(`data:${type || 'application/octet-stream'};base64,${b}`)).blob();
 async function gas(body, url = gasUrl(), key = gasKey(), tries = 0){
   let r;
-  try { r = await fetch(url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({k:key, ...body}), redirect:'follow'}); }
+  try { r = await fetch(url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({k:key, ...body}), redirect:'follow', signal:AbortSignal.timeout(60000)}); }
   catch {
     if (tries < 2) { await new Promise(k => setTimeout(k, 800 * 2 ** tries)); return gas(body, url, key, tries + 1); }
     throw new Error('ما قدرت أتصل بالسيرفر. تأكد من الإنترنت ومن رابط الربط.');
