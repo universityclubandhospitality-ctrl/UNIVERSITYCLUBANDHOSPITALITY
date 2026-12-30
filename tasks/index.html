@@ -1,0 +1,2046 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="مهام النادي">
+<title>متابعة المهام - نادي الجامعة والضيافة</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1216;--card:#191d23;--soft:#232932;--field:#11151a;--line:#3d4654;--text:#e4e7eb;--btn:#232932;--main:#2f6fd6;--bad:#ff8080;--good:#6fd398}
+.light{color-scheme:light;--bg:#fff;--card:#fff;--soft:#d9d9d9;--field:#fff;--line:#000;--text:#000;color:var(--text)}
+html{font-size:calc(16px * var(--fs,1))}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--btn);border-radius:8px;padding:8px 18px;font-weight:700}
+button.main{background:var(--main);border-color:var(--main);color:#fff}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.5}
+header{background:var(--card);border-bottom:3px solid var(--main);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:1.5rem}
+.brand{text-align:center}
+.brand img{display:block;height:46px;margin:0 auto 4px;background:#fff;border-radius:8px;padding:3px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zoom{display:flex;gap:4px;direction:ltr}
+.zoom button{padding:4px 10px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button.on{background:var(--main);border-color:var(--main);color:#fff}
+main{max-width:1200px;margin:20px auto;padding:0 20px}
+.view{display:none}.view.on{display:block}
+.hello{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.hello h2{margin:0}.hello .sub{color:#9aa4b2;font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer;font:inherit}
+.stat:hover{border-color:var(--main)}
+.stat b{font-size:2.2rem;line-height:1.1}.stat span{font-size:.95rem}
+.stat.s-open b{color:#ffd166}.stat.s-done b{color:var(--good)}.stat.s-late b{color:#ff9a5c}.stat.s-danger b{color:var(--bad)}
+.prog{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0 4px}.prog i{display:block;height:100%;background:var(--good)}
+.homebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.hbtn{font-size:1.1rem;padding:10px 20px}
+.htask{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;margin-bottom:10px}
+.htask .htop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.htask .info{margin:6px 0;line-height:1.7}.htask .last{color:#9aa4b2;font-size:.92rem}
+.htask .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.card{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:14px 20px;margin-bottom:14px}
+.gray{background:var(--soft)}
+.opts{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center}
+.lbl{font-weight:700;text-decoration:underline;font-size:1.125rem}
+.opts label{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--main);cursor:pointer}
+textarea,input[type=text],input[type=password],input[type=date],input[type=time],input[type=month],input[type=search],select{border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:var(--field)}
+textarea{width:100%;margin-top:8px;resize:vertical;line-height:1.7}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.three input{width:100%;margin-top:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.bar label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.875rem}
+#files{list-style:none;padding:0;margin:10px 0 0}
+#files li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+#files li span{flex:1;overflow-wrap:anywhere}
+#files button{padding:3px 12px}
+.upd{display:flex;gap:10px;align-items:start;margin-top:10px}
+.upd textarea{flex:1;margin:0}
+#folderState{font-weight:700;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{border:1px solid var(--line);padding:7px;text-align:right;vertical-align:top}
+th{background:var(--soft)}
+td.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+#list td button{padding:3px 10px;margin:2px}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sum b{border:1px solid var(--line);border-radius:6px;padding:4px 12px}
+#paper{background:#fff;width:210mm;max-width:100%;margin:0 auto 30px;padding:10mm;box-shadow:0 1px 8px #0003}
+#printArea{display:none}
+#paper,#pvBody,#printArea{font-size:16px}
+.plogo{display:block;height:20mm;margin:0 auto 2mm}
+.sheet .plogo{height:14mm;margin-bottom:1mm}
+.late{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:700;font-size:.85rem;border:1px solid transparent}
+.late.w1,.chip.w1{background:#7a5c00;border-color:#b58900;color:#ffe08a}
+.late.w2,.chip.w2{background:#8a3d00;border-color:#c0580f;color:#ffc79a}
+.late.m1,.chip.m1{background:#7a1010;border-color:#c23030;color:#ffb3b3}
+#alerts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 24px;background:#2b2412;border-bottom:1px solid #6b5a20;color:#ffd27a}
+.chip{border-radius:999px;padding:3px 14px;border-width:1px}
+body.locked header,body.locked main,body.locked #alerts{display:none}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;padding:20px;overflow:auto}
+#gate .box{width:min(440px,94vw);margin:auto}
+#gate label,.dlg label{display:flex;flex-direction:column;gap:4px;font-weight:700;margin-bottom:12px}
+#gate label.row{flex-direction:row;align-items:center;gap:8px}
+#gate input[type=text],#gate input[type=password],.dlg input{width:100%}
+.err{color:var(--bad);font-weight:700;min-height:1.4em;margin:6px 0 0}
+.code{direction:ltr;text-align:center;font:700 1.5rem/1.6 Consolas,monospace;letter-spacing:.1em;border:2px dashed var(--main);border-radius:10px;padding:12px;margin:12px 0;user-select:all}
+.linkbtn{border:0;background:none;text-decoration:underline;padding:8px 0;font-weight:400}
+dialog.dlg{border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);padding:18px;width:min(420px,94vw)}
+dialog.dlg::backdrop{background:#000b}
+.cloud.ok{color:var(--good)}
+.cloud.auth,.cloud.err{border-color:var(--bad);color:var(--bad)}
+.perms{display:flex;flex-wrap:wrap;gap:6px 16px}
+.perms label{display:flex;gap:6px;align-items:center;font-weight:400}
+#logoPrev{display:block;max-height:90px;max-width:260px;background:#fff;border-radius:8px;padding:4px;margin:8px 0}
+.pdf{background:#b3261e;border-color:#b3261e;color:#fff}
+.hint{margin:0 0 12px;color:#aab2bd;font-size:.875rem}
+.dmy{display:flex;gap:6px;position:relative}
+.dmy input[type=text]{width:9.5em;direction:ltr;text-align:right}
+.three .dmy{margin-top:6px}
+.three .dmy input[type=text]{flex:1;width:auto;margin:0}
+.dmy button{padding:4px 10px}
+.dmy input[type=date]{position:absolute;left:0;bottom:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none}
+.subtitle{font-size:1rem;font-weight:700;margin-top:2px}
+.ptitle .subtitle{font-size:13pt}
+.approve{border:.5mm solid var(--line);border-radius:3mm;padding:3mm 5mm;height:32mm;margin-top:3mm;break-inside:avoid;font-size:12pt}
+.approve .lbl{font-size:12pt;display:block;text-align:center;margin-bottom:5mm}
+.approve div{display:grid;grid-template-columns:1fr 1fr 1fr;font-weight:700}
+.top{background:#1f9d57;border-color:#1f9d57;color:#fff}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.three select{width:100%;margin-top:6px}
+#pv{width:min(230mm,96vw);max-height:94vh;padding:0;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+#pv::backdrop{background:#000b}
+#pv .bar{position:sticky;top:0;background:var(--card);padding:10px;border-bottom:1px solid var(--line)}
+#pvBody{background:#fff;padding:8mm}
+.ptitle{text-align:center;margin:0 0 3mm;font-size:20pt;border-bottom:1.2mm solid var(--line);padding-bottom:2mm}
+#paper table,#printArea table,.rp table{font-size:8.5pt}
+#paper th,#paper td,#printArea th,#printArea td,.rp th,.rp td{padding:1.2mm;overflow-wrap:anywhere}
+.rp{width:794px;height:1123px;padding:38px;box-sizing:border-box;background:#fff;color:#000;direction:rtl;overflow:hidden;font-size:16px;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+.rp.m{position:fixed;left:-99999px;top:0;height:auto;visibility:hidden;overflow:visible}
+.rp table{width:100%;border-collapse:collapse}.rp th,.rp td{border:.3mm solid #000;text-align:center;vertical-align:top}.rp th{background:#ddd}.rp td.txt{white-space:pre-wrap;text-align:right}
+.sheet{break-after:page}.sheet:last-child{break-after:auto}
+.pbox{border:.5mm solid var(--line);border-radius:3mm;padding:3mm 5mm;margin-bottom:3mm;font-size:12pt}
+.pbox.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.pbox .lbl{font-size:12pt}
+.pbox .opts span{font-weight:700}
+.pimg{display:block;max-width:100%;max-height:250mm;margin:0 auto}
+@page{size:A4 portrait;margin:10mm}
+@media (max-width:760px){
+ html{-webkit-text-size-adjust:100%}
+ body{-webkit-tap-highlight-color:transparent}
+ header{padding:8px 12px;gap:8px;padding-top:calc(8px + env(safe-area-inset-top))}
+ header h1{font-size:1.05rem}.subtitle{font-size:.85rem}
+ .brand{text-align:right;flex:1}.brand img{height:34px;margin:0 0 4px}
+ .zoom{display:none}
+ .tools{gap:6px}.tools button{padding:6px 12px;min-height:38px}
+ nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:2px solid var(--main);padding:6px 8px calc(6px + env(safe-area-inset-bottom));flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ nav button{white-space:nowrap;flex:0 0 auto;padding:8px 14px;min-height:42px}
+ main{padding:0 12px 96px;margin:12px auto}
+ button{min-height:42px}
+ .card{padding:12px}
+ .opts{grid-template-columns:1fr;gap:10px}
+ .three{grid-template-columns:1fr;gap:12px}
+ .stats{grid-template-columns:1fr 1fr;gap:10px}.stat b{font-size:1.8rem}
+ .hello{gap:8px}.homebar .hbtn{flex:1 1 45%;padding:10px}
+ .htask{padding:10px 12px}.htask .acts button{flex:1 1 45%;padding:8px}
+ .bar{align-items:stretch}.bar label{flex:1 1 100%}.bar input,.bar select{width:100%}
+ .upd{flex-direction:column}.upd textarea{width:100%}
+ #alerts{padding:8px 12px}
+ #gate{padding:12px}
+ #pv{width:100vw;max-height:100vh;border-radius:0}
+ #pvBody{padding:3mm;overflow-x:auto}
+ .dmy input[type=text]{width:auto;flex:1}
+ #cloudCard input{min-width:0!important;width:100%}
+ #gasFields label{flex:1 1 100%}
+ td button{min-height:38px}
+}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff;color:#000}
+ :root{color-scheme:light}
+ header,main,#pv,#alerts,#gate,dialog{display:none}
+ html{font-size:16px}
+ #printArea{display:block}
+ thead{display:table-header-group}
+ tr{break-inside:avoid}
+}
+</style>
+</head>
+<body class="locked">
+<header>
+ <div class="brand"><img id="logoImg" alt="شعار جامعة الكويت" hidden><h1>نادي الجامعة والضيافة</h1><div class="subtitle">نموذج مهام للموظف</div></div>
+ <nav>
+  <button class="top" id="newOne">➕ مهمة جديدة</button>
+  <button data-view="home" class="on">🏠 الرئيسية</button>
+  <button data-view="form">النموذج</button>
+  <button data-view="records">السجل</button>
+  <button data-view="reports">التقارير</button>
+  <button data-view="backup">النسخ الاحتياطي</button>
+  <button data-view="accounts" id="navAccounts" hidden>👥 الحسابات والإعدادات <span id="reqBadge" class="late m1" hidden></span></button>
+ </nav>
+ <div class="tools">
+  <button id="cloud" class="cloud off" hidden>☁ غير مرتبط</button>
+  <span class="zoom" title="حجم الكتابة"><button id="fsDown" aria-label="تصغير الكتابة">A−</button><button id="fsVal" title="إرجاع الحجم الطبيعي">100%</button><button id="fsUp" aria-label="تكبير الكتابة">A+</button></span>
+  <span id="userChip" style="font-weight:700"></span>
+  <button id="pwBtn" title="تغيير كلمة السر">🔑</button>
+  <button id="logout">خروج</button>
+ </div>
+</header>
+<div id="alerts" hidden></div>
+<main>
+
+<section class="view on" id="home">
+ <div class="hello"><div><h2 id="hHello">أهلاً</h2><div class="sub" id="hDate"></div></div>
+  <div class="homebar"><button class="main hbtn" id="hNew">➕ مهمة جديدة</button><button class="hbtn" id="hRec">📋 كل السجل</button></div></div>
+ <div class="stats" id="hStats"></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap"><b id="hPct"></b><span class="sub" id="hMonth"></span></div><div class="prog"><i id="hBar" style="width:0"></i></div></div>
+ <div class="homebar"><h3 style="margin:0">المهام المفتوحة</h3>
+  <button class="chip on" data-hf="all">الكل</button><button class="chip" data-hf="late">⚠ المتأخرة</button><button class="chip" data-hf="danger">🚨 فيها خطر</button><button class="chip" data-hf="mine">👤 مهامي</button></div>
+ <div id="hList"></div>
+</section>
+
+<dialog id="updDlg" class="dlg">
+ <h3 id="updTitle" style="margin-top:0"></h3>
+ <label>تاريخ التحديث<input type="date" id="updDate"></label>
+ <label>التحديث<textarea id="updText" rows="4" placeholder="اكتب اللي صار على المهمة…"></textarea></label>
+ <label style="flex-direction:row;display:flex;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="updDone">تم إنجاز المهمة بهذا التحديث</label>
+ <p class="err" id="updErr"></p>
+ <div class="bar"><button class="main" id="updOk">حفظ التحديث</button><button id="updCancel">إلغاء</button></div>
+</dialog>
+
+<section class="view" id="form">
+ <h2 id="formTitle">مهمة جديدة</h2>
+ <div class="card pick"><label class="lbl" for="employee">الموظف :</label>
+  <select id="employee" style="min-width:260px"></select>
+  <button id="addEmp">➕ إضافة اسم</button>
+  <button class="danger" id="delEmp">حذف الاسم من القائمة</button>
+ </div>
+ <div id="groups"></div>
+ <div class="card"><label class="lbl" for="place">مكان العطل / الجهاز :</label><textarea id="place" rows="2"></textarea></div>
+ <div class="card three">
+  <label><span class="lbl">اليوم :</span><select id="day"></select></label>
+  <label><span class="lbl">التاريخ :</span><input type="date" id="date"></label>
+  <label><span class="lbl">الوقت :</span><input type="time" id="time"></label>
+ </div>
+ <div class="card"><label class="lbl" for="action">الإجراء :</label><textarea id="action" rows="3"></textarea></div>
+ <div class="card"><span class="lbl">التحديث :</span>
+  <div id="updates"></div>
+  <button id="addUpdate" style="margin-top:10px">➕ إضافة تحديث بتاريخ</button>
+ </div>
+ <div class="card">
+  <button id="addFile">📎 إضافة مرفق (صورة أو PDF)</button>
+  <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf" multiple hidden>
+  <ul id="files"></ul>
+ </div>
+ <div id="doneGroup"></div>
+ <div class="bar" style="margin-bottom:40px">
+  <button class="main" id="save">💾 حفظ</button>
+  <button id="printOne">🖨️ طباعة</button>
+  <button class="danger" id="removeOne" hidden>🗑️ حذف المهمة</button>
+  <span id="msg" role="status" style="font-weight:700;color:var(--good)"></span>
+ </div>
+</section>
+
+<section class="view" id="records">
+ <div class="card bar">
+  <label>بحث<input type="search" id="q" placeholder="المكان، الإجراء، التحديث"></label>
+  <label>الإنجاز<select id="qDone"></select></label>
+  <label>التأخير<select id="qAge"><option value="">الكل</option><option value="any">كل المتأخرة (أسبوع فأكثر)</option><option value="w1">متأخرة أسبوع</option><option value="w2">متأخرة أسبوعين</option><option value="m1">متأخرة شهر فأكثر</option></select></label>
+ </div>
+ <div class="scroll"><table id="list"></table></div>
+</section>
+
+<section class="view" id="reports">
+ <div class="card bar">
+  <label>نوع التقرير<select id="rType"><option value="month">شهر</option><option value="range">من تاريخ إلى تاريخ</option></select></label>
+  <label class="byMonth">الشهر<input type="month" id="rMonth"></label>
+  <label class="byRange">من<input type="date" id="rFrom"></label>
+  <label class="byRange">إلى<input type="date" id="rTo"></label>
+  <label>الموضوع<select id="rSubject"></select></label>
+  <label>الإنجاز<select id="rDone"></select></label>
+  <button class="main" id="rPrint">🖨️ طباعة الجدول A4</button>
+  <button class="pdf" id="rPdf">📄 حفظ الجدول PDF</button>
+  <button id="rPrintAll">طباعة النماذج كاملة</button>
+  <button class="pdf" id="rPdfAll">📄 حفظ النماذج PDF</button>
+ </div>
+ <p class="hint">لحفظ PDF: اضغط زر "حفظ PDF"، وفي نافذة الطباعة اختر الوجهة <b>حفظ بصيغة PDF</b> (Save as PDF) ثم اضغط حفظ.</p>
+ <div class="card" id="waCard">
+  <h3 style="margin-top:0">📲 إرسال إلى مشرف الصيانة (واتساب)</h3>
+  <div class="bar">
+   <label>المشرف<select id="waSup" style="min-width:240px"></select></label>
+   <button id="supAdd">➕ إضافة مشرف</button><button id="supEdit">✏️ تعديل</button><button class="danger" id="supDel">🗑 حذف</button>
+  </div>
+  <div class="bar" style="margin-top:10px">
+   <label>المحتوى<select id="waFmt">
+    <option value="txt">📝 تقرير مفصّل مكتوب (رسالة واتساب جاهزة)</option>
+    <option value="txtOpen">📝 المهام غير المنجزة بالتفصيل (رسالة جاهزة)</option>
+    <option value="txtDone">📝 المهام المنجزة بالتفصيل (رسالة جاهزة)</option>
+    <option value="pdf">📄 الجدول كملف PDF (مشاركة مباشرة)</option>
+    <option value="img">🖼️ الجدول كصورة (مشاركة مباشرة)</option>
+    <option value="forms">📑 النماذج كاملة PDF (مشاركة مباشرة)</option>
+    <option value="summary">ملخص التقرير (نص في الرسالة)</option>
+    <option value="full">ملخص + قائمة المهام (نص في الرسالة)</option>
+    <option value="late">ملخص المهام المتأخرة (نص في الرسالة)</option>
+    <option value="xlsx">ملف Excel</option>
+    <option value="html">ملف تقرير HTML</option>
+   </select></label>
+  </div>
+  <label style="display:flex;flex-direction:row;align-items:center;gap:8px;margin-top:10px;font-weight:400"><input type="checkbox" id="waDirect">افتح محادثة المشرف مباشرة بدل نافذة المشاركة (ينزل الملف وترفقه أو تلصقه بنفسك)</label>
+  <label style="display:block;margin-top:10px;font-weight:700">الرسالة الثابتة (تنكتب أول كل رسالة)<textarea id="waFixed" rows="3"></textarea></label>
+  <div class="bar" style="margin-top:10px">
+   <button class="main" id="waSend">📲 إرسال عبر واتساب</button>
+   <button id="waNow" hidden>📤 مشاركة الآن</button><button id="waCopy">📋 نسخ النص</button>
+   <span id="waMsg" role="status" style="font-weight:700;color:var(--good)"></span>
+  </div>
+  <div class="bar" id="waParts" style="margin-top:10px"></div>
+  <p class="hint" style="margin:10px 0 0">الجدول يتجهّز PDF أو صورة وتطلع نافذة مشاركة جهازك مباشرة بدون حفظ، اختر منها الواتساب ثم المشرف (الواتساب ما يسمح باختيار جهة الاتصال تلقائياً مع الملفات). إذا تبي المحادثة تنفتح على رقم المشرف فعّل الخيار اللي فوق. الرسائل النصية تنفتح على رقم المشرف المختار جاهزة. التقرير يتبع الفترة والفلاتر اللي فوق.</p>
+ </div>
+ <div class="scroll"><div id="paper" class="light"></div></div>
+</section>
+
+<section class="view" id="backup">
+ <div class="card">
+  <h3 style="margin-top:0">مجلد حفظ البيانات</h3>
+  <p id="folderState"></p>
+  <p>بعد اختيار المجلد تنحفظ فيه نسخة من المهام والمرفقات تلقائياً مع كل حفظ أو حذف. وإذا اخترت مجلد فيه بيانات سابقة يسترجعها.</p>
+  <div class="bar">
+   <button class="main" id="pickFolder">📁 اختيار المجلد</button>
+   <button id="syncNow" hidden>🔄 تفعيل الحفظ بالمجلد</button>
+  </div>
+ </div>
+ <div class="card">
+  <p><b>بياناتك محفوظة داخل متصفح هذا الكمبيوتر.</b> إذا انمسحت بيانات المتصفح أو تغير الجهاز تضيع، فخذ نسخة احتياطية كل أسبوع واحفظها بفلاش ميموري.</p>
+  <div class="bar">
+   <button id="export">⬇️ حفظ نسخة احتياطية</button>
+   <button class="main" id="restoreFolder">📂 استرجاع من مجلد</button>
+   <button id="import">⬆️ استرجاع من ملف نسخة</button>
+   <input type="file" id="importInput" accept=".json" hidden>
+  </div>
+ </div>
+</section>
+<section class="view" id="accounts">
+ <div class="card"><h3 style="margin-top:0">طلبات الحذف بانتظار موافقتك</h3><div id="reqList"></div></div>
+ <div class="card">
+  <h3 style="margin-top:0">الحسابات</h3>
+  <div class="scroll"><table id="userTable"></table></div>
+  <h4>إضافة حساب فرعي</h4>
+  <div class="bar">
+   <label>الاسم<input type="text" id="nuName"></label>
+   <label>اسم الدخول<input type="text" id="nuUser" dir="ltr" autocomplete="off"></label>
+   <label>كلمة السر<input type="password" id="nuPw" autocomplete="new-password"></label>
+  </div>
+  <div class="perms" id="newPerms" style="margin:12px 0"></div>
+  <button class="main" id="addUser">➕ إضافة الحساب</button>
+ </div>
+ <div class="card" id="cloudCard">
+  <h3 style="margin-top:0">☁ الحفظ السحابي (جوجل سكريبت)</h3>
+  <p id="cloudInfo"></p>
+  <div class="bar" id="gasFields">
+   <label>رابط الربط (Web app URL)<input type="text" id="gasUrl" dir="ltr" autocomplete="off" style="min-width:380px" placeholder="https://script.google.com/macros/s/.../exec"></label>
+   <label>مفتاح الربط<input type="password" id="gasKey" dir="ltr" autocomplete="off"></label>
+  </div>
+  <div class="bar" style="margin-top:10px">
+   <button class="main" id="cConnect">🔗 ربط</button>
+   <button id="cSync" hidden>🔄 مزامنة الآن</button>
+   <button id="cCode" hidden>📋 نسخ كود الربط للموظفين</button>
+   <button class="danger" id="cOff" hidden>فصل الربط</button>
+  </div>
+  <p class="hint" style="margin:10px 0 0">بعد الربط تنحفظ المهام والمرفقات والحسابات والإعدادات تلقائياً في درايف صاحب السكربت، وتتزامن بين كل الأجهزة. كل موظف يفتح الملف ويضغط "ربط هذا الجهاز بالسحابة" ويلصق كود الربط (من الزر اللي فوق) مرة وحدة. خيار مجلد النسخ الاحتياطي (تبويب النسخ الاحتياطي) يبقى شغال بجانبه.</p>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">شعار جامعة الكويت</h3>
+  <p>ارفع صورة الشعار (يفضّل PNG بخلفية شفافة)، يطلع أعلى البرنامج وفي كل المطبوعات والـ PDF، وتحته "نادي الجامعة والضيافة".</p>
+  <img id="logoPrev" alt="" hidden>
+  <div class="bar"><button class="main" id="logoPick">🖼️ رفع الشعار</button><button class="danger" id="logoDel" hidden>إزالة الشعار</button></div>
+  <input type="file" id="logoInput" accept="image/*" hidden>
+ </div>
+</section>
+</main>
+<dialog id="pv">
+ <div class="bar"><button class="main" id="pvPrint">🖨️ طباعة</button><button class="pdf" id="pvPdf">📄 حفظ PDF</button><button class="main" id="pvShare">📤 مشاركة PDF</button><button id="pvClose">إغلاق</button></div>
+ <div id="pvBody" class="light"></div>
+</dialog>
+<dialog id="supDlg" class="dlg">
+ <h3 id="supTitle" style="margin-top:0"></h3>
+ <label>الاسم<input type="text" id="supName"></label>
+ <label>رقم الواتساب (مثال: 99998888)<input type="text" id="supPhone" dir="ltr" inputmode="tel"></label>
+ <p class="err" id="supErr"></p>
+ <div class="bar"><button class="main" id="supOk">حفظ</button><button id="supCancel">إلغاء</button></div>
+</dialog>
+<dialog id="ncDlg" class="dlg">
+ <h3 style="margin-top:0">كود الاسترجاع الجديد</h3>
+ <p>اكتبه وخزّنه بمكان آمن. الكود القديم ما عاد يشتغل، وهذا الكود ما يظهر مرة ثانية.</p>
+ <div class="code" id="ncCode" style="user-select:all"></div>
+ <div class="bar"><button class="main" id="ncOk">كتبته وحفظته</button></div>
+</dialog>
+<dialog id="pwd" class="dlg">
+ <h3 id="pwdTitle" style="margin-top:0"></h3>
+ <label id="pwdOldL">كلمة السر الحالية<input type="password" id="pwdOld" autocomplete="current-password"></label>
+ <label>كلمة السر الجديدة (6 أحرف على الأقل)<input type="password" id="pwdNew" autocomplete="new-password"></label>
+ <label>تأكيد كلمة السر<input type="password" id="pwdNew2" autocomplete="new-password"></label>
+ <p class="err" id="pwdErr"></p>
+ <div class="bar"><button class="main" id="pwdOk">حفظ</button><button id="pwdCancel">إلغاء</button></div>
+</dialog>
+<div id="gate"></div>
+<div id="printArea" class="light"></div>
+
+<script>
+const GROUPS = {
+  subject: {label:'الموضوع :', opts:['صيانة','مهمة']},
+  danger:  {label:'الخـــــطر :', opts:['يوجد','لا يوجد']},
+  repeat:  {label:'التكـــرار :', opts:['مكرر','غير مكرر']},
+  done:    {label:'الإنــجاز :', opts:['تم الإنجاز','لم ينجز']}
+};
+const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const TYPES = {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',pdf:'application/pdf'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const dayName = s => s ? DAYS[new Date(s + 'T12:00:00').getDay()] : '';
+const showDate = s => s ? s.split('-').reverse().join('/') : '';
+let db, records = [], current, dirty = false;
+let me = null, users = [], requests = [], settings = {}, recovery = null, logoURL = '';
+
+/* ---------- التخزين ---------- */
+function openDB(){
+  return new Promise((ok, no) => {
+    const r = indexedDB.open('clubTasks', 2);
+    r.onupgradeneeded = () => {
+      const names = r.result.objectStoreNames;
+      if (!names.contains('tasks')) r.result.createObjectStore('tasks', {keyPath:'id'});
+      if (!names.contains('meta')) r.result.createObjectStore('meta');
+    };
+    r.onblocked = () => alert('سكّر أي نافذة ثانية مفتوح فيها البرنامج.');
+    r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); };
+    r.onerror = () => no(r.error);
+  });
+}
+function write(fn){
+  return new Promise((ok, no) => {
+    const t = db.transaction('tasks','readwrite');
+    fn(t.objectStore('tasks'));
+    t.oncomplete = ok;
+    t.onabort = t.onerror = () => no(t.error);
+  });
+}
+function load(){
+  return new Promise((ok, no) => {
+    const r = db.transaction('tasks').objectStore('tasks').getAll();
+    r.onsuccess = () => { records = r.result.sort((a,b) => (b.date+b.time).localeCompare(a.date+a.time) || b.no-a.no); renderAlerts(); try { drawHome(); } catch {} ok(); };
+    r.onerror = () => no(r.error);
+  });
+}
+
+const dayOf = r => r.day || dayName(r.date);
+
+/* ---------- خانات التاريخ: يوم/شهر/سنة ---------- */
+// خانة المتصفح الأصلية تبقى مخفية للتقويم وحفظ القيمة، والظاهر خانة نصية
+function parseDMY(text){
+  const t = text.trim().replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+  if (!t) return '';
+  const m = t.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})$/);
+  if (!m) return null;
+  const [, d, mo, y] = m.map(Number), x = new Date(y, mo-1, d);
+  return x.getMonth() === mo-1 && x.getDate() === d ? `${y}-${pad(mo)}-${pad(d)}` : null;
+}
+function dmyDates(){
+  document.querySelectorAll('input[type=date]').forEach(native => {
+    if (!native.parentElement.classList.contains('dmy')) {
+      const box = document.createElement('span'), text = document.createElement('input'), btn = document.createElement('button');
+      box.className = 'dmy';
+      text.type = 'text'; text.placeholder = 'يوم/شهر/سنة'; text.setAttribute('aria-label', 'التاريخ يوم/شهر/سنة');
+      btn.type = 'button'; btn.textContent = '📅'; btn.title = 'اختيار من التقويم';
+      native.before(box); box.append(text, btn, native); native.tabIndex = -1;
+      btn.onclick = e => { e.preventDefault(); native.showPicker(); };
+      native.addEventListener('input', () => text.value = showDate(native.value));
+      native.addEventListener('change', () => text.value = showDate(native.value));
+      text.addEventListener('change', e => {
+        e.stopPropagation();
+        const value = parseDMY(text.value);
+        if (value === null) { alert('اكتب التاريخ بهالشكل: يوم/شهر/سنة\nمثال: 8/12/2026'); text.value = showDate(native.value); return; }
+        native.value = value;
+        native.dispatchEvent(new Event('input', {bubbles:true}));
+        native.dispatchEvent(new Event('change', {bubbles:true}));
+      });
+    }
+    native.parentElement.firstChild.value = showDate(native.value);
+  });
+}
+
+/* ---------- التحديثات ---------- */
+const updatesOf = r => r.updates || (r.update ? [{date:r.date, text:r.update}] : []);
+const updatesText = r => updatesOf(r).map(u => (u.date ? showDate(u.date) + ' : ' : '') + u.text).join('\n');
+let updates = [];
+function drawUpdates(){
+  $('updates').innerHTML = updates.map((u,i) =>
+    `<div class="upd"><input type="date" aria-label="تاريخ التحديث" data-i="${i}" data-k="date" value="${esc(u.date)}">
+     <textarea rows="3" aria-label="نص التحديث" data-i="${i}" data-k="text">${esc(u.text)}</textarea>
+     <button class="danger" data-drop="${i}">حذف</button></div>`).join('');
+  dmyDates();
+  applyPerms();
+}
+
+/* ---------- الموظفين ---------- */
+function store(key, value){
+  try {
+    if (value === undefined) return JSON.parse(localStorage.getItem(key)) || [];
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch { return []; }
+}
+let names = store('clubEmployees'), hidden = store('clubHidden');
+const employees = () => [...new Set([...names, ...records.map(r => r.employee).filter(n => n && !hidden.includes(n))])].sort((a,b) => a.localeCompare(b,'ar'));
+function drawEmployees(selected){
+  const list = employees();
+  if (selected && !list.includes(selected)) list.push(selected);
+  $('employee').innerHTML = '<option value="">— اختر الموظف —</option>' + list.map(n => `<option>${esc(n)}</option>`).join('');
+  $('employee').value = selected || '';
+}
+$('addEmp').onclick = () => {
+  const n = prompt('اسم الموظف:')?.trim();
+  if (!n) return;
+  if (!names.includes(n)) names.push(n);
+  hidden = hidden.filter(x => x !== n);
+  store('clubEmployees', names); store('clubHidden', hidden);
+  drawEmployees(n); dirty = true;
+};
+$('delEmp').onclick = () => {
+  const n = $('employee').value;
+  if (!n) return alert('اختر الاسم أول');
+  if (!confirm(`متأكد تبي تحذف "${n}" من القائمة؟ المهام القديمة يبقى فيها اسمه.`)) return;
+  names = names.filter(x => x !== n);
+  if (!hidden.includes(n)) hidden.push(n);
+  store('clubEmployees', names); store('clubHidden', hidden);
+  drawEmployees(''); dirty = true;
+};
+$('day').innerHTML = DAYS.map(d => `<option>${d}</option>`).join('');
+
+/* ---------- النموذج ---------- */
+for (const [key, g] of Object.entries(GROUPS)) {
+  const html = `<div class="card gray opts"><span class="lbl">${g.label}</span>` +
+    g.opts.map(o => `<label><input type="checkbox" name="${key}" value="${o}">${o}</label>`).join('') + '</div>';
+  $(key === 'done' ? 'doneGroup' : 'groups').insertAdjacentHTML('beforeend', html);
+}
+document.querySelectorAll('#form input[type=checkbox]').forEach(c => c.onchange = () => {
+  if (c.checked) document.getElementsByName(c.name).forEach(o => { if (o !== c) o.checked = false; });
+});
+$('form').addEventListener('input', e => { if (e.target.id !== 'fileInput') dirty = true; });
+
+function blank(){
+  const d = new Date();
+  return {id:'', no:0, subject:'', danger:'', repeat:'', done:'', employee:'', day:'', place:'', action:'', updates:[],
+          date:today(), time:`${pad(d.getHours())}:${pad(d.getMinutes())}`, files:[]};
+}
+function fill(r){
+  current = {...r, files:[...r.files]};
+  for (const key in GROUPS) document.getElementsByName(key).forEach(c => c.checked = c.value === r[key]);
+  for (const k of ['place','action','date','time']) $(k).value = r[k];
+  drawEmployees(r.employee);
+  updates = updatesOf(r).map(u => ({...u}));
+  if (!updates.length) updates.push({date:today(), text:''});
+  drawUpdates();
+  $('day').value = dayOf(r);
+  $('formTitle').textContent = r.no ? `مهمة رقم ${r.no}` : 'مهمة جديدة';
+  $('msg').textContent = '';
+  drawFiles();
+  dirty = false;
+}
+function readForm(){
+  const r = {...current};
+  for (const key in GROUPS) r[key] = [...document.getElementsByName(key)].find(c => c.checked)?.value || '';
+  for (const k of ['place','action','date','time','day','employee']) r[k] = $(k).value;
+  r.updates = updates.filter(u => u.text.trim()).map(u => ({...u}));
+  delete r.update;
+  return r;
+}
+$('date').addEventListener('input', () => $('day').value = dayName($('date').value));
+$('updates').oninput = e => { const {i,k} = e.target.dataset; if (k) updates[i][k] = e.target.value; };
+$('updates').onclick = e => {
+  const i = e.target.dataset.drop;
+  if (i === undefined || (updates[i].text.trim() && !confirm('متأكد تبي تحذف هذا التحديث؟'))) return;
+  updates.splice(i,1); dirty = true; drawUpdates();
+};
+$('addUpdate').onclick = () => {
+  updates.push({date:today(), text:''}); drawUpdates();
+  $('updates').lastElementChild.querySelector('textarea').focus();
+};
+
+function drawFiles(){
+  $('files').innerHTML = current.files.map((f,i) =>
+    `<li><span>${esc(f.name)}</span><button data-open="${i}">فتح</button><button class="danger" data-del="${i}">حذف</button></li>`).join('');
+  applyPerms();
+}
+$('addFile').onclick = () => $('fileInput').click();
+$('fileInput').onchange = async e => {
+  const bad = [], picked = [...e.target.files];
+  e.target.value = '';
+  let before = 0, after = 0, n = 0;
+  for (const f of picked) {
+    const type = TYPES[f.name.split('.').pop().toLowerCase()];
+    if (!type) { bad.push(f.name); continue; }
+    const r = await compressImage(Object.assign(f.slice(0, f.size, type), {name:f.name}), {});
+    if (type.startsWith('image/') && r.after < r.before) { before += r.before; after += r.after; n++; }
+    current.files.push({fid:newId(), name:r.name, type:r.type || type, blob:r.blob.type ? r.blob : r.blob.slice(0, r.blob.size, type)});
+    dirty = true;
+  }
+  drawFiles();
+  if (n) { $('msg').textContent = `تم ضغط ${n} صورة من ${fmtSize(before)} إلى ${fmtSize(after)} بدون فرق واضح بالجودة`; $('msg').style.color = 'var(--good)'; }
+  if (bad.length) alert('المسموح صور أو PDF فقط:\n' + bad.join('\n'));
+};
+$('files').onclick = e => {
+  const {open, del} = e.target.dataset;
+  if (open !== undefined) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(current.files[open].blob);
+    a.target = '_blank';
+    a.click();
+  }
+  if (del !== undefined && confirm('متأكد تبي تحذف المرفق؟')) { current.files.splice(del,1); dirty = true; drawFiles(); }
+};
+
+$('save').onclick = async () => {
+  const r = readForm();
+  if (!(r.id ? can('edit') : can('add'))) return alert('ما عندك صلاحية الحفظ');
+  if (!r.date) return alert('حدد التاريخ أولاً');
+  if (r.id && !confirm(`متأكد تبي تحفظ التعديل على المهمة رقم ${r.no}؟`)) return;
+  askFolder();
+  if (!r.id && driveOn()) await syncNow();
+  if (!r.id) {
+    r.id = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    r.no = records.reduce((m,x) => Math.max(m,x.no), 0) + 1;
+  }
+  r.savedAt = Date.now();
+  r.by = r.by || me?.name || ''; r.editedBy = me?.name || '';
+  $('save').disabled = true;
+  try {
+    await write(s => s.put(r));
+    await load();
+    fill(r);
+    $('msg').textContent = '✔ تم الحفظ';
+    syncFolder();
+  } catch (err) {
+    alert('ما انحفظت المهمة. تأكد من مساحة الجهاز.\n' + (err?.message || ''));
+  }
+  applyPerms();
+};
+const canLeave = () => !dirty || confirm('فيه تعديلات ما انحفظت، تبي تتجاهلها؟');
+$('newOne').onclick = () => { if (canLeave()) { fill(blank()); show('form'); } };
+window.onbeforeunload = e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
+
+/* ---------- الطباعة ---------- */
+const APPROVE = '<div class="approve"><span class="lbl">إعتماد رئيس نادي الجامعة والضيافة</span></div>';
+function sheet(r, logoSrc){
+  const box = key => `<div class="pbox gray opts"><span class="lbl">${GROUPS[key].label}</span>` +
+    GROUPS[key].opts.map(o => `<span>${r[key] === o ? '☒' : '☐'} ${o}</span>`).join('') + '</div>';
+  const text = (label, v, h) => `<div class="pbox txt" style="min-height:${h}mm"><span class="lbl">${label}</span>\n${esc(v)}</div>`;
+  return `<div class="sheet"><h1 class="ptitle">${logoTag(logoSrc)}نادي الجامعة والضيافة<div class="subtitle">نموذج مهام للموظف</div></h1>
+    <div class="pbox"><span class="lbl">الموظف :</span> ${esc(r.employee)}</div>
+    ${box('subject')}${box('danger')}${box('repeat')}
+    ${text('مكان العطل / الجهاز :', r.place, 22)}
+    <div class="pbox three"><span><span class="lbl">اليوم :</span> ${esc(dayOf(r))}</span><span><span class="lbl">التاريخ :</span> ${showDate(r.date)}</span><span><span class="lbl">الوقت :</span> ${esc(r.time)}</span></div>
+    ${text('الإجراء :', r.action, 22)}
+    ${text('التحديث :', updatesText(r), 48)}
+    <div class="pbox"><span class="lbl">المرفقات :</span> ${r.files.map(f => esc(f.name)).join('، ') || 'لا يوجد'}</div>
+    ${box('done')}${APPROVE}</div>`;
+}
+function imageSheets(r){
+  return r.files.filter(f => f.type.startsWith('image/')).map(f =>
+    `<div class="sheet"><p>مرفق${r.no ? ' المهمة رقم ' + r.no : ''}: ${esc(f.name)}</p><img class="pimg" src="${URL.createObjectURL(f.blob)}"></div>`).join('');
+}
+async function doPrint(html){
+  $('printArea').innerHTML = html;
+  await Promise.all([...$('printArea').querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  window.print();
+}
+// المتصفح يسمي ملف الـ PDF من عنوان الصفحة
+async function doPdf(html, name){
+  const old = document.title;
+  document.title = name.replace(/[\\/:*?"<>|]/g, '-');
+  try { await doPrint(html); } finally { document.title = old; }
+}
+$('printOne').onclick = () => { const r = readForm(); doPrint(sheet(r) + imageSheets(r)); };
+
+/* ---------- السجل ---------- */
+function drawList(){
+  const q = $('q').value.trim().toLowerCase(), done = $('qDone').value, age = $('qAge').value;
+  const rows = records.filter(r => (!done || r.done === done) &&
+    (!age || (age === 'any' ? bucket(r) : bucket(r) === age)) &&
+    (!q || [r.no, r.employee, r.place, r.action, updatesText(r)].join(' ').toLowerCase().includes(q)));
+  $('list').innerHTML = '<thead><tr><th>رقم</th><th>التاريخ</th><th>الموظف</th><th>الموضوع</th><th>مكان العطل / الجهاز</th><th>الخطر</th><th>الإنجاز</th><th>التأخير</th><th>مرفقات</th><th>سجّلها</th><th></th></tr></thead><tbody>' +
+    (rows.map(r => { const b = bucket(r), pending = requests.some(x => x.taskId === r.id); return `<tr><td>${r.no}</td><td>${showDate(r.date)}</td><td>${esc(r.employee)}</td><td>${esc(r.subject)}</td><td class="txt">${esc(r.place)}</td><td>${esc(r.danger)}</td><td>${esc(r.done)}</td><td>${b ? `<span class="late ${b}">${ageDays(r)} يوم</span>` : ''}</td><td>${r.files.length}</td><td>${esc(r.by || '')}</td>
+      <td><button class="main" data-view-task="${esc(r.id)}">👁️ استعراض</button>${can('edit') ? `<button data-edit="${esc(r.id)}">تعديل</button>` : ''}${me && (me.role === 'main' || can('delete')) ? (pending ? '<span class="late w2">بانتظار موافقة الحذف</span>' : `<button class="danger" data-remove="${esc(r.id)}">${me.role === 'main' ? 'حذف' : 'طلب حذف'}</button>`) : ''}</td></tr>`; }).join('')
+    || '<tr><td colspan="11">لا توجد مهام</td></tr>') + '</tbody>';
+}
+$('q').oninput = $('qDone').onchange = $('qAge').onchange = drawList;
+$('list').onclick = async e => {
+  const {edit, remove, viewTask} = e.target.dataset;
+  if (viewTask) preview(records.find(r => r.id === viewTask));
+  if (edit && canLeave()) { fill(records.find(r => r.id === edit)); show('form'); }
+  if (remove) removeTask(remove);
+};
+async function removeTask(id){
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  if (me.role !== 'main') {
+    if (!can('delete')) return alert('ما عندك صلاحية الحذف');
+    if (requests.some(q => q.taskId === id)) return alert('فيه طلب حذف لهذي المهمة بانتظار موافقة الحساب الرئيسي.');
+    if (!confirm(`الحذف يحتاج موافقة الحساب الرئيسي.\nتبي ترسل طلب حذف المهمة رقم ${r.no}؟`)) return;
+    requests.push({id:newId(), taskId:id, no:r.no, label:(r.place || '').replace(/\s+/g,' ').slice(0,60), by:me.name, at:Date.now()});
+    await metaSet('requests', requests); schedSync();
+    drawList();
+    return alert('انرسل طلب الحذف للحساب الرئيسي. المهمة تبقى بالسجل لين الموافقة.');
+  }
+  if (!confirm(`متأكد تبي تحذف المهمة رقم ${r.no} نهائياً؟`)) return;
+  await reallyDelete(id);
+}
+$('removeOne').onclick = () => removeTask(current.id);
+
+let viewed;
+function preview(r){
+  viewed = r;
+  $('pvBody').innerHTML = sheet(r) + imageSheets(r);
+  $('pv').showModal();
+  $('pv').scrollTop = 0;
+}
+$('pvPdf').onclick = () => doPdf(sheet(viewed) + imageSheets(viewed), `مهمة ${viewed.no} - ${showDate(viewed.date).replaceAll('/','-')}`);
+$('pvPrint').onclick = () => doPrint(sheet(viewed) + imageSheets(viewed));
+$('pvClose').onclick = () => $('pv').close();
+
+/* ---------- التقارير ---------- */
+function reportRows(){
+  const month = $('rType').value === 'month';
+  const m = $('rMonth').value, from = $('rFrom').value, to = $('rTo').value;
+  return records.filter(r =>
+    (month ? (m && r.date.startsWith(m)) : ((!from || r.date >= from) && (!to || r.date <= to))) &&
+    (!$('rSubject').value || r.subject === $('rSubject').value) &&
+    (!$('rDone').value || r.done === $('rDone').value)
+  ).reverse();
+}
+function reportHTML(logoSrc){
+  const p = reportParts(logoSrc);
+  return p.head + `<table>${p.thead}<tbody>${p.trs.join('') || p.empty}</tbody></table>` + APPROVE;
+}
+function drawReport(){
+  const month = $('rType').value === 'month';
+  document.querySelectorAll('.byMonth').forEach(x => x.style.display = month ? '' : 'none');
+  document.querySelectorAll('.byRange').forEach(x => x.style.display = month ? 'none' : '');
+  $('paper').innerHTML = reportHTML();
+}
+['rType','rMonth','rFrom','rTo','rSubject','rDone'].forEach(id => $(id).onchange = drawReport);
+$('rPrint').onclick = () => doPrint(reportHTML());
+function reportName(){
+  const month = $('rType').value === 'month';
+  return 'تقرير المهام ' + (month ? $('rMonth').value
+    : `${showDate($('rFrom').value) || 'البداية'} إلى ${showDate($('rTo').value) || 'اليوم'}`.replaceAll('/','-'));
+}
+$('rPdf').onclick = () => doPdf(reportHTML(), reportName());
+$('rPrintAll').onclick = () => {
+  const rows = reportRows();
+  if (!rows.length) return alert('لا توجد مهام في هذه الفترة');
+  doPrint(rows.map(r => sheet(r) + imageSheets(r)).join(''));
+};
+$('rPdfAll').onclick = () => {
+  const rows = reportRows();
+  if (!rows.length) return alert('لا توجد مهام في هذه الفترة');
+  doPdf(rows.map(r => sheet(r) + imageSheets(r)).join(''), reportName() + ' - النماذج');
+};
+const options = list => '<option value="">الكل</option>' + list.map(o => `<option>${o}</option>`).join('');
+$('qDone').innerHTML = $('rDone').innerHTML = options(GROUPS.done.opts);
+$('rSubject').innerHTML = options(GROUPS.subject.opts);
+$('rMonth').value = today().slice(0,7);
+
+/* ---------- النسخ الاحتياطي ---------- */
+const toDataURL = blob => new Promise((ok,no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(f.error); f.readAsDataURL(blob); });
+$('export').onclick = async () => {
+  const parts = ['['];
+  for (const [i,r] of records.entries()) {
+    const files = [];
+    for (const f of r.files) files.push({name:f.name, type:f.type, data:await toDataURL(f.blob)});
+    parts.push((i ? ',' : '') + JSON.stringify({...r, files}));
+  }
+  parts.push(']');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(parts, {type:'application/json'}));
+  a.download = `نسخة المهام ${today()}.json`;
+  a.click();
+};
+function fromDataURL(data, type){
+  const bin = atob(data.split(',')[1] || ''), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type});
+}
+function parseBackup(data){
+  return data.map(r => {
+    if (!r.id || typeof r.date !== 'string') throw new Error('الملف ليس نسخة احتياطية');
+    return {...r, no:Number(r.no) || 0, files:r.files.filter(f => Object.values(TYPES).includes(f.type))
+      .map(f => ({name:f.name, type:f.type, blob:fromDataURL(f.data, f.type)}))};
+  });
+}
+$('import').onclick = () => $('importInput').click();
+$('importInput').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || !canLeave()) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.some(r => r.files?.some(f => !f.data))) return alert('هذا ملف المجلد، ومرفقاته محفوظة برّه. استخدم زر "استرجاع من مجلد" واختر المجلد كامل.');
+    const list = parseBackup(data);
+    if (!confirm(`استرجاع ${list.length} مهمة؟ المهام الموجودة بنفس السجل راح تتبدل بنسخة الملف.`)) return;
+    askFolder();
+    await write(s => list.forEach(r => s.put(r)));
+    await load();
+    syncFolder();
+    fill(blank());
+    alert('تم الاسترجاع');
+  } catch (err) { alert('ما قدرت أقرأ الملف: ' + err.message); }
+};
+
+/* ---------- مجلد الحفظ ---------- */
+const DATA_FILE = 'بيانات المهام.json', FILES_DIR = 'المرفقات';
+let folder = null, queue = Promise.resolve();
+function folderStatus(text, ok){
+  $('folderState').textContent = text;
+  $('folderState').style.color = ok ? 'var(--good)' : 'var(--bad)';
+  $('syncNow').hidden = !folder || ok;
+}
+// لازم تنطلب الصلاحية مباشرة بعد ضغطة المستخدم
+function askFolder(){
+  if (folder) queue = Promise.all([queue, folder.requestPermission({mode:'readwrite'}).catch(() => {})]);
+}
+const fileName = f => f.fid + ' ' + f.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').slice(-80).replace(/[. ]+$/, '');
+async function writeFile(dir, name, data){
+  const w = await (await dir.getFileHandle(name, {create:true})).createWritable();
+  await w.write(data);
+  await w.close();
+}
+async function saveToFolder(){
+  if (await folder.queryPermission({mode:'readwrite'}) !== 'granted') throw new Error('permission');
+  const dir = await folder.getDirectoryHandle(FILES_DIR, {create:true});
+  const out = [];
+  for (const r of records) {
+    const files = [];
+    for (const f of r.files) {
+      if (!f.fid) { f.fid = Date.now().toString(36) + Math.random().toString(36).slice(2,8); await write(s => s.put(r)); }
+      const name = fileName(f);
+      const old = await dir.getFileHandle(name).then(h => h.getFile()).catch(() => null);
+      if (!old || old.size !== f.blob.size) await writeFile(dir, name, f.blob);
+      files.push({fid:f.fid, name:f.name, type:f.type});
+    }
+    out.push({...r, files});
+  }
+  await writeFile(folder, DATA_FILE, JSON.stringify(out));
+}
+function syncFolder(){
+  schedSync();
+  if (!folder) return;
+  queue = queue.then(saveToFolder).then(
+    () => folderStatus(`✔ البيانات محفوظة في المجلد: ${folder.name}`, true),
+    () => {
+      folderStatus(`⚠ ما انحفظت النسخة في المجلد: ${folder.name}. اضغط "تفعيل الحفظ بالمجلد".`, false);
+      $('msg').textContent = '⚠ انحفظت بالمتصفح فقط، فعّل المجلد من تبويب النسخ الاحتياطي';
+    });
+}
+async function readFolder(dir){
+  let text;
+  try { text = await (await (await dir.getFileHandle(DATA_FILE)).getFile()).text(); }
+  catch (err) {
+    if (err.name !== 'NotFoundError') throw err;
+    const copies = [];
+    for await (const h of dir.values()) if (h.kind === 'file' && h.name.startsWith('نسخة المهام') && h.name.endsWith('.json')) copies.push(await h.getFile());
+    const last = copies.sort((a,b) => b.lastModified - a.lastModified)[0];
+    return last ? parseBackup(JSON.parse(await last.text())) : null;
+  }
+  const list = JSON.parse(text);
+  for (const r of list) {
+    const files = [];
+    for (const f of r.files) {
+      const sub = await dir.getDirectoryHandle(FILES_DIR);
+      const blob = await (await sub.getFileHandle(fileName(f))).getFile();
+      if (Object.values(TYPES).includes(f.type)) files.push({...f, blob:new Blob([await blob.arrayBuffer()], {type:f.type})});
+    }
+    r.files = files;
+  }
+  return list;
+}
+async function useFolder(restoring){
+  if (!window.showDirectoryPicker) return alert('اختيار المجلد يشتغل في Chrome أو Edge على الكمبيوتر فقط.');
+  if (!canLeave()) return;
+  try {
+    const dir = await window.showDirectoryPicker({mode:'readwrite'});
+    await queue;
+    const data = await readFolder(dir);
+    if (restoring && !data) return alert('ما لقيت بيانات في هذا المجلد.\nاختر المجلد اللي داخله ملف "بيانات المهام" ومعاه مجلد "المرفقات".');
+    const found = data || [];
+    // الأحدث حفظاً هو اللي يبقى
+    const newer = found.filter(r => { const mine = records.find(x => x.id === r.id); return !mine || r.savedAt > mine.savedAt; });
+    if (newer.length && !confirm(`المجلد فيه ${newer.length} مهمة غير موجودة أو أحدث من اللي بالبرنامج. استرجاعها وربط المجلد؟`)) return;
+    await write(s => newer.forEach(r => s.put(r)));
+    await load();
+    await new Promise((ok,no) => { const t = db.transaction('meta','readwrite'); t.objectStore('meta').put(dir,'folder'); t.oncomplete = ok; t.onabort = () => no(t.error); });
+    folder = dir;
+    fill(blank());
+    syncFolder();
+    if (restoring) alert(newer.length ? `تم استرجاع ${newer.length} مهمة` : 'كل مهام المجلد موجودة بالبرنامج أصلاً');
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+    alert(err.name === 'NotFoundError' ? 'فيه مرفقات ناقصة. تأكد إن مجلد "المرفقات" موجود كامل جنب ملف البيانات.'
+      : 'ما قدرت أستخدم هذا المجلد. جرب مجلد ثاني.\n' + err.message);
+  }
+}
+$('pickFolder').onclick = () => useFolder(false);
+$('restoreFolder').onclick = () => useFolder(true);
+$('syncNow').onclick = () => { askFolder(); syncFolder(); };
+function loadFolder(){
+  folderStatus('ما اخترت مجلد للحين.', false);
+  const r = db.transaction('meta').objectStore('meta').get('folder');
+  r.onsuccess = () => {
+    if (!r.result) return;
+    folder = r.result;
+    folderStatus(`المجلد: ${folder.name} — يتفعّل مع أول حفظ، أو اضغط "تفعيل الحفظ بالمجلد".`, false);
+  };
+}
+
+/* ---------- الحسابات والصلاحيات ---------- */
+const PERMS = {add:'إضافة مهام', edit:'تعديل المهام', delete:'طلب حذف (يحتاج موافقة)', reports:'التقارير والطباعة', send:'إرسال واتساب', backup:'النسخ الاحتياطي والمجلد'};
+const DEFAULT_FIXED = 'السلام عليكم ورحمة الله وبركاته،\nنرسل لكم ملخص المهام، نرجو المتابعة.';
+const can = p => !!me && (me.role === 'main' || !!me.perms?.[p]);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const stamp = ms => { const d = new Date(ms); return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const metaGet = k => new Promise((ok,no) => { const r = db.transaction('meta').objectStore('meta').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const metaSet = (k,v) => new Promise((ok,no) => { const t = db.transaction('meta','readwrite'); t.objectStore('meta').put(v,k); t.oncomplete = ok; t.onabort = () => no(t.error); });
+async function loadAccounts(){
+  users = (await metaGet('users')) || [];
+  requests = (await metaGet('requests')) || [];
+  settings = (await metaGet('settings')) || {};
+  recovery = (await metaGet('recovery')) || null;
+}
+const saveSettings = async () => { await metaSet('settings', settings); await metaSet('settingsAt', Date.now()); schedSync(); };
+
+/* كلمات السر تنحفظ مشفّرة (PBKDF2) وما تنحفظ نصاً */
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function hashPw(pw, salt){
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt, iterations:150000}, key, 256));
+}
+async function makeCred(pw){ const salt = crypto.getRandomValues(new Uint8Array(16)); return {salt:b64(salt), hash:await hashPw(pw, salt)}; }
+async function checkCred(pw, c){ return (await hashPw(pw, unb64(c.salt))) === c.hash; }
+const randomCode = () => {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(16));
+  return [0,4,8,12].map(i => [...r.slice(i,i+4)].map(x => a[x % a.length]).join('')).join('-');
+};
+const normCode = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+function G(html){ $('gate').innerHTML = '<div class="card box">' + html + '</div>'; $('gate').hidden = false; document.body.classList.add('locked'); }
+const gErr = t => { $('gErr').textContent = t; };
+const noCrypto = () => alert('المتصفح ما يدعم التشفير المطلوب لكلمات السر. افتح البرنامج بمتصفح Chrome أو Edge.');
+let fails = 0, lockUntil = 0;
+
+function showSetup(){
+  G(`<div style="border:2px solid var(--main);border-radius:12px;padding:12px;margin-bottom:14px"><b>هل أنت موظف أو جهاز ثاني؟</b><br><span class="hint">لا تنشئ حساب جديد هنا. اربط الجهاز بالسحابة وسجّل دخول بحسابك.</span>
+    <button type="button" id="gCloud" class="main" style="width:100%;margin-top:8px">🔗 ربط هذا الجهاز بالسحابة وتسجيل الدخول</button></div>
+   <h2 style="margin-top:0">إنشاء الحساب الرئيسي (لأول مرة فقط)</h2>
+   <p>هذا الحساب يتحكم بكل شي: الحسابات الفرعية والصلاحيات والموافقة على الحذف. مهامك الحالية تبقى كما هي.</p>
+   <form id="gf"><label>الاسم<input type="text" id="gName" required></label>
+   <label>اسم الدخول (بالإنجليزي، 3 أحرف على الأقل)<input type="text" id="gUser" dir="ltr" autocomplete="username" required></label>
+   <label>كلمة السر (6 أحرف على الأقل)<input type="password" id="gPw" autocomplete="new-password" required></label>
+   <label>تأكيد كلمة السر<input type="password" id="gPw2" autocomplete="new-password" required></label>
+   <button class="main" type="submit" style="width:100%">إنشاء الحساب</button><p class="err" id="gErr"></p></form>
+`);
+  $('gName').focus();
+  $('gCloud').onclick = showCloudGate;
+  $('gf').onsubmit = async e => {
+    e.preventDefault();
+    const name = $('gName').value.trim(), user = $('gUser').value.trim().toLowerCase(), pw = $('gPw').value;
+    if (user.length < 3 || /\s/.test(user)) return gErr('اسم الدخول 3 أحرف على الأقل وبدون مسافات');
+    if (pw.length < 6) return gErr('كلمة السر 6 أحرف على الأقل');
+    if (pw !== $('gPw2').value) return gErr('تأكيد كلمة السر ما يطابق');
+    try {
+      const code = randomCode();
+      users = [{id:newId(), user, name, role:'main', perms:{}, active:true, ...await makeCred(pw)}];
+      recovery = await makeCred(normCode(code));
+      await saveUsers(); await metaSet('recovery', recovery);
+      showCode(code);
+    } catch { noCrypto(); }
+  };
+}
+function showCode(code, afterRecover){
+  G(`<h2 style="margin-top:0">كود الاسترجاع</h2>
+   <p>اكتب هذا الكود وخزّنه بمكان آمن. إذا نسيت اسم الدخول أو كلمة سر الحساب الرئيسي <b>ما في غيره</b> يرجّعها، ولا يظهر مرة ثانية.${afterRecover ? ' <b>هذا كود جديد، والكود القديم ما عاد يشتغل.</b>' : ''}</p>
+   <div class="code">${code}</div>
+   <label class="row"><input type="checkbox" id="gOk"> كتبت الكود وحفظته</label>
+   <button class="main" id="gGo" style="width:100%" disabled>متابعة</button>`);
+  $('gOk').onchange = () => $('gGo').disabled = !$('gOk').checked;
+  $('gGo').onclick = () => afterRecover ? showLogin() : enter(users[0]);
+}
+function showLogin(){
+  G(`<h2 style="margin-top:0">تسجيل الدخول</h2>
+   <form id="gf"><label>اسم الدخول<input type="text" id="gUser" dir="ltr" autocomplete="username" required></label>
+   <label>كلمة السر<input type="password" id="gPw" autocomplete="current-password" required></label>
+   <label style="display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="gRemember" ${cfgGet('clubAutoOff') ? '' : 'checked'}>تذكرني على هذا الجهاز (دخول تلقائي)</label>
+   <p class="hint" style="margin:0 0 10px">لا تفعّلها على جهاز مشترك. تقدر تلغيها بتسجيل الخروج.</p>
+   <button class="main" type="submit" style="width:100%">دخول</button><p class="err" id="gErr"></p></form>
+   <button type="button" id="gForgot" class="linkbtn">نسيت اسم الدخول أو كلمة السر؟</button>`);
+  const last = cfgGet('clubLastUser');
+  if (last) { $('gUser').value = last; $('gPw').focus(); } else $('gUser').focus();
+  $('gForgot').onclick = showForgot;
+  $('gf').onsubmit = async e => {
+    e.preventDefault();
+    if (Date.now() < lockUntil) return gErr('محاولات كثيرة غلط، انتظر نصف دقيقة وجرب.');
+    try {
+      const u = users.find(x => x.user === $('gUser').value.trim().toLowerCase());
+      if (!u || u.active === false || !(await checkCred($('gPw').value, u))) {
+        if (++fails >= 5) { fails = 0; lockUntil = Date.now() + 30000; return gErr('محاولات كثيرة غلط، انتظر نصف دقيقة وجرب.'); }
+        return gErr('اسم الدخول أو كلمة السر غير صحيحة، أو الحساب موقوف.');
+      }
+      fails = 0;
+      if (u.mustChange) return showForceChange(u);
+      cfgSet('clubLastUser', u.user);
+      if ($('gRemember').checked) { cfgSet('clubAuto', JSON.stringify({id:u.id, fp:u.hash, at:Date.now()})); cfgSet('clubAutoOff', ''); }
+      else { cfgSet('clubAuto', ''); cfgSet('clubAutoOff', '1'); }
+      enter(u, true);
+    } catch { noCrypto(); }
+  };
+}
+function showForgot(){
+  G(`<h2 style="margin-top:0">نسيت بيانات الدخول</h2>
+   <p>اختر وضعك:</p>
+   <button class="main" id="fMain" style="width:100%;margin-bottom:8px">👑 أنا الحساب الرئيسي (عندي كود الاسترجاع)</button>
+   <button id="fSub" style="width:100%;margin-bottom:8px">👤 أنا حساب فرعي (موظف)</button>
+   <button id="fLost" style="width:100%">⚠️ أنا الحساب الرئيسي وضاع الكود</button>
+   <button type="button" id="gBack" class="linkbtn">رجوع</button>`);
+  $('fMain').onclick = showRecover; $('fSub').onclick = showForgotSub; $('fLost').onclick = showLostCode; $('gBack').onclick = showLogin;
+}
+function showForgotSub(){
+  G(`<h2 style="margin-top:0">حساب فرعي: نسيت اسم الدخول أو كلمة السر</h2>
+   <ol style="line-height:2;padding-inline-start:20px">
+    <li>كلّم مسؤول الحساب الرئيسي (رئيس النادي أو من يفوّضه).</li>
+    <li>هو يدخل على تبويب <b>الحسابات والإعدادات</b>، ويشوف اسم الدخول الخاص فيك بالجدول.</li>
+    <li>إذا نسيت كلمة السر يضغط <b>🔑 كلمة السر</b> ويحط لك كلمة مؤقتة ويعطيك إياها.</li>
+    <li>تدخل بالكلمة المؤقتة، والبرنامج يطلب منك تغييرها مباشرة لكلمة تختارها أنت.</li>
+   </ol>
+   <p class="hint">ما أحد غير الحساب الرئيسي يقدر يرجّع حسابك، لأن البرنامج يشتغل بدون إيميل.</p>
+   <button type="button" id="gBack" class="linkbtn">رجوع</button>`);
+  $('gBack').onclick = showForgot;
+}
+function showRecover(){
+  G(`<h2 style="margin-top:0">استرجاع الحساب الرئيسي</h2>
+   <p>اكتب كود الاسترجاع اللي انعطيته وقت إنشاء الحساب. بعد التحقق يظهر لك اسم الدخول وتقدر تغيّره وتحط كلمة سر جديدة.</p>
+   <form id="gf"><label>كود الاسترجاع<input type="text" id="gCode" dir="ltr" placeholder="XXXX-XXXX-XXXX-XXXX" required></label>
+   <button class="main" type="submit" style="width:100%">تحقق</button><p class="err" id="gErr"></p></form>
+   <button type="button" id="gBack" class="linkbtn">رجوع</button>`);
+  $('gCode').focus();
+  $('gBack').onclick = showForgot;
+  $('gf').onsubmit = async e => {
+    e.preventDefault();
+    if (Date.now() < lockUntil) return gErr('محاولات كثيرة غلط، انتظر نصف دقيقة وجرب.');
+    try {
+      if (!recovery || !(await checkCred(normCode($('gCode').value), recovery))) {
+        if (++fails >= 5) { fails = 0; lockUntil = Date.now() + 30000; return gErr('محاولات كثيرة غلط، انتظر نصف دقيقة وجرب.'); }
+        return gErr(recovery ? 'الكود غير صحيح' : 'ما فيه كود استرجاع محفوظ على هذا الجهاز. الكود ينحفظ على الجهاز اللي أُنشئ عليه الحساب الرئيسي.');
+      }
+      fails = 0; showRecover2();
+    } catch { noCrypto(); }
+  };
+}
+function showRecover2(){
+  const m = users.find(u => u.role === 'main');
+  G(`<h2 style="margin-top:0">تم التحقق ✅</h2>
+   <p>اسم الدخول الحالي للحساب الرئيسي: <b dir="ltr" style="user-select:all">${esc(m.user)}</b></p>
+   <form id="gf"><label>اسم الدخول (غيّره إذا تبي)<input type="text" id="gUser" dir="ltr" value="${esc(m.user)}" required></label>
+   <label>كلمة السر الجديدة<input type="password" id="gPw" autocomplete="new-password" required></label>
+   <label>تأكيد كلمة السر<input type="password" id="gPw2" autocomplete="new-password" required></label>
+   <button class="main" type="submit" style="width:100%">حفظ</button><p class="err" id="gErr"></p></form>`);
+  $('gf').onsubmit = async e => {
+    e.preventDefault();
+    const user = $('gUser').value.trim().toLowerCase();
+    if (user.length < 3 || /\s/.test(user)) return gErr('اسم الدخول 3 أحرف على الأقل وبدون مسافات');
+    if (users.some(u => u !== m && u.user === user)) return gErr('اسم الدخول مستخدم عند حساب ثاني');
+    if ($('gPw').value.length < 6) return gErr('كلمة السر 6 أحرف على الأقل');
+    if ($('gPw').value !== $('gPw2').value) return gErr('تأكيد كلمة السر ما يطابق');
+    try {
+      const code = randomCode();
+      Object.assign(m, {user}, await makeCred($('gPw').value)); delete m.mustChange;
+      recovery = await makeCred(normCode(code));
+      await saveUsers(); await metaSet('recovery', recovery);
+      showCode(code, true);
+    } catch { noCrypto(); }
+  };
+}
+function showLostCode(){
+  const linked = driveOn();
+  G(`<h2 style="margin-top:0">ضاع كود الاسترجاع</h2>
+   ${linked ? `<p>هذا الجهاز مربوط بالسحابة، فالتصفير ممنوع من شاشة الدخول حتى ما أحد يمسح حسابات الجميع.</p>
+     <p>جرب تدخل من جهاز ثاني ما زال مسجّل فيه الحساب الرئيسي، وتصنع كود جديد من تبويب <b>الحسابات والإعدادات</b>.</p>` :
+   `<p><b>تصفير الحسابات:</b> يتم مسح كل الحسابات (الرئيسي والفرعية) وطلبات الحذف، وتبقى <b>المهام والمرفقات والشعار</b> كما هي. بعدها تنشئ حساب رئيسي جديد وتنعطى كود استرجاع جديد، وتعيد إضافة الحسابات الفرعية.</p>
+   <p class="hint">هذا الإجراء مقصود لمن هو متحكم بالجهاز نفسه، فلا تسوّيه إلا إذا أنت المسؤول.</p>
+   <form id="gf"><label>للتأكيد اكتب كلمة: <b>تصفير</b><input type="text" id="gConf" required></label>
+   <button class="danger" type="submit" style="width:100%">تصفير الحسابات</button><p class="err" id="gErr"></p></form>`}
+   <button type="button" id="gBack" class="linkbtn">رجوع</button>`);
+  $('gBack').onclick = showForgot;
+  if (linked) return;
+  $('gf').onsubmit = async e => {
+    e.preventDefault();
+    if ($('gConf').value.trim() !== 'تصفير') return gErr('اكتب كلمة تصفير بالضبط');
+    await metaSet('users', []); await metaSet('usersAt', Date.now()); await metaSet('recovery', null); await metaSet('requests', []);
+    users = []; recovery = null; requests = [];
+    try { sessionStorage.removeItem('clubSession'); } catch {}
+    showSetup();
+  };
+}
+function showForceChange(u){
+  G(`<h2 style="margin-top:0">غيّر كلمة السر</h2>
+   <p>كلمتك الحالية مؤقتة من الحساب الرئيسي. اختر كلمة سر جديدة تعرفها أنت فقط.</p>
+   <form id="gf"><label>كلمة السر الجديدة<input type="password" id="gPw" autocomplete="new-password" required></label>
+   <label>تأكيد كلمة السر<input type="password" id="gPw2" autocomplete="new-password" required></label>
+   <button class="main" type="submit" style="width:100%">حفظ ودخول</button><p class="err" id="gErr"></p></form>`);
+  $('gPw').focus();
+  $('gf').onsubmit = async e => {
+    e.preventDefault();
+    const pw = $('gPw').value;
+    if (pw.length < 6) return gErr('كلمة السر 6 أحرف على الأقل');
+    if (pw !== $('gPw2').value) return gErr('تأكيد كلمة السر ما يطابق');
+    if (await checkCred(pw, u)) return gErr('لازم تختار كلمة مختلفة عن المؤقتة');
+    try { Object.assign(u, await makeCred(pw)); delete u.mustChange; await saveUsers(); enter(u, true); } catch { noCrypto(); }
+  };
+}
+
+function enter(u, popup){
+  me = u;
+  try { sessionStorage.setItem('clubSession', u.id); } catch {}
+  $('gate').hidden = true; document.body.classList.remove('locked');
+  applyUser(); renderAlerts(); updateBadge();
+  fill(blank()); show('home');
+  setCloud(D.state); if (driveOn()) syncNow();
+}
+function applyUser(){
+  const main = me.role === 'main';
+  $('userChip').textContent = '👤 ' + me.name + (main ? ' (رئيسي)' : '');
+  $('newOne').hidden = !can('add');
+  document.querySelector('nav [data-view=form]').hidden = !(can('add') || can('edit'));
+  document.querySelector('nav [data-view=reports]').hidden = !can('reports');
+  document.querySelector('nav [data-view=backup]').hidden = !can('backup');
+  $('navAccounts').hidden = !main;
+}
+function applyPerms(){
+  const ro = !me || !(current?.id ? can('edit') : can('add'));
+  document.querySelectorAll('#form input, #form textarea, #form select, #form button').forEach(el => {
+    if (el.id !== 'printOne' && el.dataset.open === undefined) el.disabled = ro;
+  });
+  $('removeOne').disabled = false;
+  $('removeOne').hidden = !(current?.id && me && (me.role === 'main' || can('delete')));
+  if (me && ro) { $('msg').textContent = 'عرض فقط: ما عندك صلاحية ' + (current?.id ? 'التعديل' : 'الإضافة'); $('msg').style.color = 'var(--bad)'; }
+  else $('msg').style.color = 'var(--good)';
+}
+function updateBadge(){
+  const n = me?.role === 'main' ? requests.length : 0;
+  $('reqBadge').hidden = !n; $('reqBadge').textContent = n;
+}
+$('logout').onclick = () => {
+  if (!canLeave()) return;
+  dirty = false; cfgSet('clubAuto', '');
+  try { sessionStorage.removeItem('clubSession'); } catch {}
+  location.reload();
+};
+function askPassword(title, needOld){
+  return new Promise(ok => {
+    const d = $('pwd');
+    $('pwdTitle').textContent = title; $('pwdOldL').hidden = !needOld; $('pwdErr').textContent = '';
+    ['pwdOld','pwdNew','pwdNew2'].forEach(i => $(i).value = '');
+    const done = v => { d.close(); ok(v); };
+    $('pwdOk').onclick = () => {
+      if ($('pwdNew').value.length < 6) return $('pwdErr').textContent = 'كلمة السر 6 أحرف على الأقل';
+      if ($('pwdNew').value !== $('pwdNew2').value) return $('pwdErr').textContent = 'التأكيد ما يطابق';
+      done({old:$('pwdOld').value, pw:$('pwdNew').value});
+    };
+    $('pwdCancel').onclick = () => done(null);
+    d.oncancel = () => ok(null);
+    d.showModal();
+  });
+}
+$('pwBtn').onclick = async () => {
+  const r = await askPassword('تغيير كلمة السر', true);
+  if (!r) return;
+  try {
+    if (!(await checkCred(r.old, me))) return alert('كلمة السر الحالية غلط');
+    Object.assign(me, await makeCred(r.pw)); await saveUsers();
+    alert('تم تغيير كلمة السر');
+  } catch { noCrypto(); }
+};
+
+/* إدارة الحسابات (للحساب الرئيسي) */
+const permBoxes = (p = {}) => Object.entries(PERMS).map(([k,t]) => `<label><input type="checkbox" data-perm="${k}" ${p[k] ? 'checked' : ''}>${t}</label>`).join('');
+const readPerms = box => Object.fromEntries([...box.querySelectorAll('[data-perm]')].map(c => [c.dataset.perm, c.checked]));
+function renderAccounts(){
+  $('reqList').innerHTML = requests.length
+    ? '<div class="scroll"><table><thead><tr><th>المهمة</th><th>الطالب</th><th>الوقت</th><th></th></tr></thead><tbody>' +
+      requests.map(q => `<tr><td>رقم ${q.no}${q.label ? ' — ' + esc(q.label) : ''}</td><td>${esc(q.by)}</td><td dir="ltr" style="text-align:right">${stamp(q.at)}</td>
+       <td><button class="danger" data-approve="${q.id}">✔ موافقة وحذف</button><button data-reject="${q.id}">رفض</button><button data-viewreq="${q.taskId}">استعراض</button></td></tr>`).join('') + '</tbody></table></div>'
+    : '<p>ما فيه طلبات حذف.</p>';
+  $('userTable').innerHTML = '<thead><tr><th>الاسم</th><th>اسم الدخول</th><th>الصلاحيات</th><th></th></tr></thead><tbody>' +
+    users.map(u => u.role === 'main'
+      ? `<tr><td>${esc(u.name)} <span class="late w1">رئيسي</span></td><td dir="ltr" style="text-align:right">${esc(u.user)}</td><td>كل الصلاحيات، وهو الوحيد اللي يوافق على الحذف</td><td><button data-pw="${u.id}">🔑 كلمة السر</button><button data-rename="${u.id}">✏️ اسم الدخول</button><button data-newcode="1">🛟 كود استرجاع جديد</button></td></tr>`
+      : `<tr data-u="${u.id}"><td>${esc(u.name)}${u.active === false ? ' <span class="late m1">موقوف</span>' : ''}</td><td dir="ltr" style="text-align:right">${esc(u.user)}</td>
+         <td><div class="perms">${permBoxes(u.perms)}</div></td>
+         <td><button class="main" data-saveperm="${u.id}">💾 حفظ الصلاحيات</button><button data-pw="${u.id}">🔑 كلمة السر</button><button data-rename="${u.id}">✏️ اسم الدخول</button><button data-toggle="${u.id}">${u.active === false ? 'تفعيل' : 'إيقاف'}</button><button class="danger" data-deluser="${u.id}">حذف</button></td></tr>`).join('') + '</tbody>';
+  $('newPerms').innerHTML = permBoxes({add:true, edit:true});
+  $('logoPrev').src = logoURL || ''; $('logoPrev').hidden = !logoURL;
+  $('logoDel').hidden = !logoURL;
+  drawCloud();
+}
+async function reallyDelete(id){
+  askFolder();
+  try { await write(s => s.delete(id)); }
+  catch { return alert('ما انحذفت المهمة، حاول مرة ثانية.'); }
+  for (const q of requests.filter(q => q.taskId === id)) await dropRequest(q.id);
+  await addPending('task:' + id);
+  await load();
+  if (current.id === id) fill(blank());
+  drawList();
+  syncFolder();
+}
+$('accounts').onclick = async e => {
+  const d = e.target.dataset;
+  try {
+    if (d.approve) {
+      const q = requests.find(x => x.id === d.approve);
+      if (q && confirm(`متأكد توافق على حذف المهمة رقم ${q.no} نهائياً؟ ما يمكن التراجع.`)) { await reallyDelete(q.taskId); await dropRequest(q.id); renderAccounts(); }
+    }
+    if (d.reject && confirm('متأكد تبي ترفض الطلب؟ المهمة تبقى بالسجل.')) { await dropRequest(d.reject); renderAccounts(); }
+    if (d.viewreq) { const r = records.find(x => x.id === d.viewreq); if (r) preview(r); else alert('المهمة غير موجودة'); }
+    if (d.saveperm) { users.find(u => u.id === d.saveperm).perms = readPerms(e.target.closest('tr')); await saveUsers(); alert('تم حفظ الصلاحيات'); }
+    if (d.rename) {
+      const u = users.find(x => x.id === d.rename), v = (prompt(`اسم الدخول الجديد لـ ${u.name} (إنجليزي، 3 أحرف على الأقل)`, u.user) || '').trim().toLowerCase();
+      if (!v || v === u.user) return;
+      if (v.length < 3 || /\s/.test(v)) return alert('اسم الدخول 3 أحرف على الأقل وبدون مسافات');
+      if (users.some(x => x !== u && x.user === v)) return alert('اسم الدخول مستخدم');
+      u.user = v; await saveUsers(); renderAccounts(); alert('تم تغيير اسم الدخول');
+    }
+    if (d.newcode) {
+      const pw = prompt('اكتب كلمة سرك الحالية لإنشاء كود استرجاع جديد (القديم يبطل):');
+      if (pw === null) return;
+      if (!(await checkCred(pw, me))) return alert('كلمة السر غلط');
+      const code = randomCode(); recovery = await makeCred(normCode(code)); await metaSet('recovery', recovery);
+      $('ncCode').textContent = code; $('ncDlg').showModal();
+    }
+    if (d.toggle) { const u = users.find(x => x.id === d.toggle); if (confirm(u.active === false ? `تفعيل حساب ${u.name}؟` : `إيقاف حساب ${u.name}؟ ما يقدر يدخل لين تفعّله.`)) { u.active = u.active === false; await saveUsers(); renderAccounts(); } }
+    if (d.deluser) { const u = users.find(x => x.id === d.deluser); if (confirm(`متأكد تبي تحذف حساب ${u.name} نهائياً؟`)) { users = users.filter(x => x !== u); await saveUsers(); renderAccounts(); } }
+    if (d.pw) {
+      const u = users.find(x => x.id === d.pw), self = u === me;
+      const r = await askPassword(`كلمة سر جديدة لـ ${u.name}`, self);
+      if (!r) return;
+      if (self && !(await checkCred(r.old, me))) return alert('كلمة السر الحالية غلط');
+      Object.assign(u, await makeCred(r.pw)); if (!self) u.mustChange = true; await saveUsers(); alert(self ? 'تم تغيير كلمة السر' : `تم. أعطِ ${u.name} الكلمة المؤقتة، وبيطلب منه البرنامج يغيّرها أول ما يدخل.`);
+    }
+  } catch (err) { alert('صار خطأ: ' + (err?.message || err)); }
+};
+$('ncOk').onclick = () => { $('ncCode').textContent = ''; $('ncDlg').close(); };
+$('addUser').onclick = async () => {
+  const name = $('nuName').value.trim(), user = $('nuUser').value.trim().toLowerCase(), pw = $('nuPw').value;
+  if (!name) return alert('اكتب اسم المستخدم');
+  if (user.length < 3 || /\s/.test(user)) return alert('اسم الدخول 3 أحرف على الأقل وبدون مسافات');
+  if (users.some(u => u.user === user)) return alert('اسم الدخول مستخدم');
+  if (pw.length < 6) return alert('كلمة السر 6 أحرف على الأقل');
+  try {
+    users.push({id:newId(), user, name, role:'sub', perms:readPerms($('newPerms')), active:true, ...await makeCred(pw)});
+    await saveUsers();
+    ['nuName','nuUser','nuPw'].forEach(i => $(i).value = '');
+    renderAccounts();
+  } catch { noCrypto(); }
+};
+
+/* ---------- ضغط الصور ---------- */
+const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+// يصغّر الأبعاد الكبيرة جداً (فوق 2400px تكفي طباعة A4 بوضوح) ويحفظ بجودة عالية، ويستخدم الأصلي إذا ما صغر
+async function compressImage(file, {max = 2400, quality = 0.9, keepAlpha = false} = {}){
+  const type = file.type || TYPES[file.name.split('.').pop().toLowerCase()] || '';
+  const same = {blob:file, name:file.name, type, before:file.size, after:file.size};
+  if (!/^image\/(jpeg|png|webp|bmp)$/.test(type)) return same;
+  try {
+    const bmp = await createImageBitmap(file, {imageOrientation:'from-image'});
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), png = keepAlpha && type !== 'image/jpeg';
+    if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, 0, 0, w, h); bmp.close?.();
+    const out = await new Promise(ok => c.toBlob(ok, png ? 'image/png' : 'image/jpeg', quality));
+    if (!out || out.size >= file.size) return same;
+    const name = png || type === 'image/jpeg' ? file.name : file.name.replace(/\.[^.]+$/, '') + '.jpg';
+    return {blob:out, name, type:out.type, before:file.size, after:out.size};
+  } catch { return same; }
+}
+
+/* ---------- الشعار ---------- */
+function applyLogo(){
+  if (logoURL) URL.revokeObjectURL(logoURL);
+  logoURL = settings.logo ? URL.createObjectURL(settings.logo) : '';
+  $('logoImg').src = logoURL; $('logoImg').hidden = !logoURL;
+}
+const logoTag = (src = logoURL) => src ? `<img class="plogo" src="${src}" alt="">` : '';
+$('logoPick').onclick = () => $('logoInput').click();
+$('logoInput').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (!f.type.startsWith('image/')) return alert('اختر صورة (PNG أو JPG)');
+  try {
+    const r = await compressImage(f, {max:800, quality:.92, keepAlpha:true});
+    settings.logo = r.blob; await saveSettings(); applyLogo(); renderAccounts();
+  } catch (err) { alert('ما انحفظ الشعار: ' + (err?.message || err)); }
+};
+$('logoDel').onclick = async () => {
+  if (!confirm('متأكد تبي تشيل الشعار؟')) return;
+  delete settings.logo; await saveSettings(); applyLogo(); renderAccounts();
+};
+
+/* ---------- حجم الكتابة ---------- */
+let fs = 1;
+try { fs = Number(localStorage.getItem('clubFont')) || 1; } catch {}
+function setFont(v){
+  fs = Math.min(1.6, Math.max(.8, Math.round(v * 10) / 10));
+  document.documentElement.style.setProperty('--fs', fs);
+  $('fsVal').textContent = Math.round(fs * 100) + '%';
+  try { localStorage.setItem('clubFont', fs); } catch {}
+}
+$('fsUp').onclick = () => setFont(fs + .1);
+$('fsDown').onclick = () => setFont(fs - .1);
+$('fsVal').onclick = () => setFont(1);
+setFont(fs);
+
+/* ---------- تنبيهات المهام المتأخرة ---------- */
+function ageDays(r){
+  const [y,m,d] = r.date.split('-').map(Number), n = new Date();
+  return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(y, m-1, d)) / 86400000);
+}
+const isOpen = r => r.done !== 'تم الإنجاز';
+function bucket(r){ if (!isOpen(r)) return ''; const d = ageDays(r); return d >= 30 ? 'm1' : d >= 14 ? 'w2' : d >= 7 ? 'w1' : ''; }
+const BUCKET_NAMES = {w1:'متأخرة أسبوع', w2:'متأخرة أسبوعين', m1:'متأخرة شهر فأكثر'};
+function renderAlerts(){
+  const n = {w1:0, w2:0, m1:0};
+  records.forEach(r => { const b = bucket(r); if (b) n[b]++; });
+  const total = n.w1 + n.w2 + n.m1;
+  $('alerts').hidden = !me || !total;
+  $('alerts').innerHTML = '<b>⚠ مهام لم تنجز:</b>' + Object.keys(n).filter(k => n[k]).map(k => `<button class="chip ${k}" data-age="${k}">${BUCKET_NAMES[k]}: ${n[k]}</button>`).join('');
+  document.title = (total ? `(${total}) ` : '') + 'متابعة المهام - نادي الجامعة والضيافة';
+}
+$('alerts').onclick = e => {
+  const k = e.target.dataset.age;
+  if (!k || !canLeave()) return;
+  $('qAge').value = k; $('qDone').value = ''; $('q').value = '';
+  show('records');
+};
+
+/* ---------- إرسال الواتساب ---------- */
+const waMsg = t => { $('waMsg').textContent = t; };
+function normPhone(v){
+  let d = v.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '').replace(/^00/, '');
+  if (d.length === 8) d = '965' + d;
+  return d;
+}
+function periodText(){
+  return $('rType').value === 'month' ? 'شهر ' + $('rMonth').value.split('-').reverse().join('/')
+    : `من ${showDate($('rFrom').value) || 'البداية'} إلى ${showDate($('rTo').value) || 'اليوم'}`;
+}
+const fixedText = () => (settings.waFixed ?? DEFAULT_FIXED).trim();
+const LIMIT = 1800;
+function fit(head, lines, more){
+  let t = head;
+  for (let i = 0; i < lines.length; i++) {
+    if ((t + '\n' + lines[i]).length > LIMIT) return t + `\n… و${lines.length - i} مهمة أخرى (${more})`;
+    t += '\n' + lines[i];
+  }
+  return t;
+}
+function summaryText(full){
+  const rows = reportRows(), cnt = (k,v) => rows.filter(r => r[k] === v).length, late = {w1:0, w2:0, m1:0};
+  rows.forEach(r => { const b = bucket(r); if (b) late[b]++; });
+  const fx = fixedText();
+  let head = (fx ? fx + '\n\n' : '') + `📊 *تقرير المهام - ${periodText()}*\nنادي الجامعة والضيافة\n\nالإجمالي: ${rows.length}\nتم الإنجاز: ${cnt('done','تم الإنجاز')} | لم ينجز: ${cnt('done','لم ينجز')}\nصيانة: ${cnt('subject','صيانة')} | مهمة: ${cnt('subject','مهمة')}\nفيها خطر: ${cnt('danger','يوجد')} | مكرر: ${cnt('repeat','مكرر')}`;
+  if (late.w1 + late.w2 + late.m1) head += `\n⚠ لم تنجز: أسبوع ${late.w1} | أسبوعين ${late.w2} | شهر فأكثر ${late.m1}`;
+  if (!full) return head;
+  return fit(head + '\n\n*المهام:*', rows.map(r => `${r.no}) ${showDate(r.date)} - ${(r.place || '').replace(/\s+/g,' ').slice(0,40)} - ${r.done || 'غير محدد'}${bucket(r) ? ' ⚠' + ageDays(r) + ' يوم' : ''}`), 'راجع التقرير');
+}
+function lateText(){
+  const list = records.filter(bucket).sort((a,b) => ageDays(b) - ageDays(a)), fx = fixedText();
+  return fit((fx ? fx + '\n\n' : '') + `⚠ *المهام المتأخرة (لم تنجز)*\nنادي الجامعة والضيافة\nالعدد: ${list.length}\n`,
+    list.map(r => `• رقم ${r.no} - ${(r.place || '').replace(/\s+/g,' ').slice(0,40)} - ${ageDays(r)} يوم${r.employee ? ' - ' + r.employee : ''}`), 'راجع السجل');
+}
+
+/* ملف Excel (xlsx) بدون مكتبات */
+function crc32(buf){
+  let crc = -1;
+  for (let i = 0; i < buf.length; i++) { let c = (crc ^ buf[i]) & 255; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; crc = (crc >>> 8) ^ c; }
+  return (crc ^ -1) >>> 0;
+}
+function makeZip(files, type){
+  const enc = new TextEncoder(), parts = [], central = [];
+  const u16 = n => [n & 255, n >> 8 & 255], u32 = n => [n & 255, n >> 8 & 255, n >> 16 & 255, n >>> 24 & 255];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data), size = data.length;
+    const local = Uint8Array.from([0x50,0x4b,3,4, 20,0, 0,8, 0,0, 0,0, 33,0, ...u32(crc), ...u32(size), ...u32(size), ...u16(name.length), 0,0]);
+    parts.push(local, name, data);
+    central.push(Uint8Array.from([0x50,0x4b,1,2, 20,0, 20,0, 0,8, 0,0, 0,0, 33,0, ...u32(crc), ...u32(size), ...u32(size), ...u16(name.length), 0,0, 0,0, 0,0, 0,0, 0,0,0,0, ...u32(offset)]), name);
+    offset += local.length + name.length + size;
+  }
+  const cd = central.reduce((a,b) => a + b.length, 0);
+  const end = Uint8Array.from([0x50,0x4b,5,6, 0,0, 0,0, ...u16(files.length), ...u16(files.length), ...u32(cd), ...u32(offset), 0,0]);
+  return new Blob([...parts, ...central, end], {type});
+}
+function reportXLSX(){
+  const xe = v => String(v ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const head = ['رقم','اليوم','التاريخ','الوقت','الموظف','الموضوع','الخطر','التكرار','المكان / الجهاز','الإجراء','التحديث','الإنجاز','سجّلها'];
+  const widths = [7,11,12,8,16,10,10,10,30,30,40,12,14];
+  const rows = reportRows().map(r => [r.no, dayOf(r), showDate(r.date), r.time, r.employee, r.subject, r.danger, r.repeat, r.place, r.action, updatesText(r), r.done, r.by]);
+  const col = i => String.fromCharCode(65 + i);
+  const cell = (v, i, row, s) => typeof v === 'number' ? `<c r="${col(i)}${row}" s="${s}"><v>${v}</v></c>` : `<c r="${col(i)}${row}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  const sheetRows = [head, ...rows].map((r, y) => `<row r="${y+1}">${r.map((v,i) => cell(v, i, y+1, y ? 2 : 1)).join('')}</row>`).join('');
+  const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return makeZip([
+    {name:'[Content_Types].xml', data:H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels', data:H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml', data:H + `<workbook ${NS} xmlns:r="${REL}"><sheets><sheet name="التقرير" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels', data:H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml', data:H + `<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
+    {name:'xl/worksheets/sheet1.xml', data:H + `<worksheet ${NS}><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>${widths.map((w,i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sheetRows}</sheetData></worksheet>`}
+  ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+const HTML_CSS = 'body{font-family:Tahoma,Arial,sans-serif;margin:16px;color:#000}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #000;padding:4px;text-align:right;vertical-align:top}th{background:#ddd}td.txt{white-space:pre-wrap}.ptitle{text-align:center;border-bottom:3px solid #000;padding-bottom:6px}.plogo{display:block;height:70px;margin:0 auto 6px}.subtitle{font-size:14px}.sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.sum b{border:1px solid #000;border-radius:6px;padding:3px 10px}.approve{border:1px solid #000;border-radius:10px;height:110px;margin-top:12px;padding:8px;text-align:center}.lbl{font-weight:700;text-decoration:underline}@page{size:A4;margin:10mm}';
+async function reportHTMLFile(){
+  const logo = settings.logo ? await toDataURL(settings.logo) : '';
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(reportName())}</title><style>${HTML_CSS}</style></head><body>${reportHTML(logo)}</body></html>`;
+}
+async function shareFile(file, text){
+  if (navigator.canShare?.({files:[file]})) {
+    try { await navigator.share({files:[file], text}); return true; }
+    catch (e) { if (e.name === 'AbortError') return true; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  return false;
+}
+/* ---------- مشاركة مباشرة (PDF / صورة) بدون حفظ ---------- */
+const PW = 794, PH = 1123, PSCALE = 2;
+const APP_CSS = () => [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
+const dataLogo = () => settings.logo ? toDataURL(settings.logo) : Promise.resolve('');
+function reportParts(logoSrc){
+  const rows = reportRows(), count = (k,v) => rows.filter(r => r[k] === v).length;
+  const head = `<h1 class="ptitle">${logoTag(logoSrc)}نادي الجامعة والضيافة<div class="subtitle">نموذج مهام للموظف</div></h1><h3 style="text-align:center">تقرير المهام - ${periodText()}</h3>
+  <div class="sum"><b>الإجمالي: ${rows.length}</b>` +
+  [['subject','صيانة'],['subject','مهمة'],['done','تم الإنجاز'],['done','لم ينجز'],['danger','يوجد'],['repeat','مكرر']]
+    .map(([k,v]) => `<b>${k === 'danger' ? 'فيها خطر' : v}: ${count(k,v)}</b>`).join('') + '</div>';
+  const thead = '<thead><tr><th>رقم</th><th>التاريخ</th><th>الموظف</th><th>الموضوع</th><th>الخطر</th><th>التكرار</th><th>المكان / الجهاز</th><th>الإجراء</th><th>التحديث</th><th>الإنجاز</th></tr></thead>';
+  const trs = rows.map(r => `<tr><td>${r.no}</td><td>${esc(dayOf(r))}<br>${showDate(r.date)}<br>${esc(r.time)}</td><td>${esc(r.employee)}</td><td>${esc(r.subject)}</td><td>${esc(r.danger)}</td><td>${esc(r.repeat)}</td><td class="txt">${esc(r.place)}</td><td class="txt">${esc(r.action)}</td><td class="txt">${esc(updatesText(r))}</td><td>${esc(r.done)}</td></tr>`);
+  return {head, thead, trs, empty:'<tr><td colspan="10">لا توجد مهام في هذه الفترة</td></tr>'};
+}
+/* يقسّم الجدول على صفحات A4 عند حدود الصفوف، ويكرر عنوان الأعمدة */
+function paginateTable(p){
+  const m = document.createElement('div');
+  m.className = 'light rp m'; document.body.append(m);
+  const table = rows => `<table>${p.thead}<tbody>${rows.join('') || p.empty}</tbody></table>`;
+  const fits = html => { m.innerHTML = html; return m.scrollHeight <= PH; };
+  const pages = []; let head = p.head, rows = [];
+  for (const tr of p.trs) {
+    rows.push(tr);
+    if (!fits(head + table(rows)) && rows.length > 1) { rows.pop(); pages.push(head + table(rows)); head = ''; rows = [tr]; }
+  }
+  if (!fits(head + table(rows) + APPROVE)) { pages.push(head + table(rows)); pages.push(APPROVE); }
+  else pages.push(head + table(rows) + APPROVE);
+  m.remove();
+  return pages;
+}
+async function reportPages(){ return paginateTable(reportParts(await dataLogo())); }
+async function formPages(list){
+  const logo = await dataLogo(), out = [];
+  for (const r of list) {
+    out.push(sheet(r, logo));
+    for (const f of r.files.filter(f => f.type.startsWith('image/')))
+      out.push(`<div class="sheet"><p>مرفق${r.no ? ' المهمة رقم ' + r.no : ''}: ${esc(f.name)}</p><img class="pimg" src="${await toDataURL(f.blob)}"></div>`);
+  }
+  return out;
+}
+async function pageToJpeg(inner){
+  const wrap = document.createElement('div');
+  wrap.className = 'light rp'; wrap.innerHTML = inner;
+  wrap.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml'); wrap.setAttribute('dir', 'rtl');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PW}" height="${PH}"><style><![CDATA[${APP_CSS()}]]></style><foreignObject x="0" y="0" width="${PW}" height="${PH}">${new XMLSerializer().serializeToString(wrap)}</foreignObject></svg>`;
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  {
+    const img = new Image(); img.src = url; await img.decode();
+    const c = document.createElement('canvas'); c.width = PW * PSCALE; c.height = PH * PSCALE;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92));
+  }
+}
+async function makePDF(jpegs){
+  const enc = new TextEncoder(), parts = [], off = [], n = jpegs.length, total = 2 + 3 * n;
+  let pos = 0;
+  const add = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); pos += b.length; };
+  const obj = (i, fn) => { off[i] = pos; add(`${i} 0 obj\n`); fn(); add('\nendobj\n'); };
+  add('%PDF-1.4\n');
+  obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => add(`<< /Type /Pages /Kids [${jpegs.map((_, i) => `${3 + 3*i} 0 R`).join(' ')}] /Count ${n} >>`));
+  const content = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+  for (let i = 0; i < n; i++) {
+    const bytes = new Uint8Array(await jpegs[i].arrayBuffer());
+    obj(3 + 3*i, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${5 + 3*i} 0 R >> >> /Contents ${4 + 3*i} 0 R >>`));
+    obj(4 + 3*i, () => add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+    obj(5 + 3*i, () => { add(`<< /Type /XObject /Subtype /Image /Width ${PW * PSCALE} /Height ${PH * PSCALE} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`); add(bytes); add('\nendstream'); });
+  }
+  const xref = pos;
+  add(`xref\n0 ${total + 1}\n0000000000 65535 f \n` + off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  add(`trailer\n<< /Size ${total + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, {type:'application/pdf'});
+}
+async function copyImage(file){
+  const bmp = await createImageBitmap(file), c = document.createElement('canvas');
+  c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
+  const png = await new Promise(ok => c.toBlob(ok, 'image/png'));
+  await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+}
+let pendingShare = null;
+async function deliver(files, text){
+  if (!$('waDirect').checked && navigator.canShare?.({files})) {
+    try { await navigator.share({files, text}); return waMsg('تمت المشاركة. اختر المشرف من الواتساب.'); }
+    catch (e) {
+      if (e.name === 'AbortError') return waMsg('');
+      if (e.name === 'NotAllowedError') { pendingShare = {files, text}; $('waNow').hidden = false; return waMsg('الملف جاهز، اضغط "مشاركة الآن".'); }
+    }
+  }
+  for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); await new Promise(k => setTimeout(k, 350)); }
+  let pasted = false;
+  if (files.length === 1 && files[0].type === 'image/jpeg') { try { await copyImage(files[0]); pasted = true; } catch {} }
+  openWA(text);
+  waMsg('نزل الملف على جهازك وانفتحت محادثة المشرف. ' + (pasted ? 'الصورة منسوخة، الصقها بالمحادثة (Ctrl+V).' : 'أرفق الملف من 📎.'));
+}
+$('waNow').onclick = async () => {
+  if (!pendingShare) return;
+  try { await navigator.share(pendingShare); $('waNow').hidden = true; waMsg('تمت المشاركة.'); } catch (e) { if (e.name !== 'AbortError') alert('تعذرت المشاركة: ' + e.message); }
+};
+async function sharePages(pages, name, kind, text){
+  waMsg('جاري تجهيز الملف…');
+  const jpegs = [];
+  for (const html of pages) jpegs.push(await pageToJpeg(html));
+  const files = kind === 'img'
+    ? jpegs.map((b, i) => new File([b], pages.length > 1 ? `${name} ${i + 1}.jpg` : name + '.jpg', {type:'image/jpeg'}))
+    : [new File([await makePDF(jpegs)], name + '.pdf', {type:'application/pdf'})];
+  await deliver(files, text);
+}
+$('pvShare').onclick = async () => {
+  const b = $('pvShare'), old = b.textContent;
+  b.disabled = true; b.textContent = 'جاري التجهيز…';
+  try { await sharePages(await formPages([viewed]), `مهمة ${viewed.no}`, 'pdf', ''); }
+  catch (err) { alert('ما قدرت أجهّز الملف: ' + (err?.message || err)); }
+  b.disabled = false; b.textContent = old;
+};
+
+/* ---------- قائمة مشرفي الصيانة ---------- */
+let supId = ''; try { supId = localStorage.getItem('clubSup') || ''; } catch {}
+const supers = () => settings.waSups || (settings.waSups = settings.waPhone ? [{id:newId(), name:settings.waName || 'المشرف', phone:settings.waPhone}] : []);
+const curSup = () => supers().find(x => x.id === supId) || null;
+const pickSup = id => { supId = id; try { localStorage.setItem('clubSup', id); } catch {} };
+function openWA(text){
+  window.open(`https://wa.me/${normPhone(curSup()?.phone || '')}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+}
+function drawWA(){
+  $('waCard').hidden = !can('send');
+  const list = supers();
+  if (!list.some(x => x.id === supId)) supId = list[0]?.id || '';
+  $('waSup').innerHTML = list.length ? list.map(x => `<option value="${esc(x.id)}">${esc(x.name)} — ${esc(normPhone(x.phone))}</option>`).join('') : '<option value="">— أضف مشرف —</option>';
+  $('waSup').value = supId;
+  $('waFixed').value = settings.waFixed ?? DEFAULT_FIXED;
+  waMsg(''); $('waNow').hidden = true;
+}
+$('waSup').onchange = () => pickSup($('waSup').value);
+$('waFixed').onchange = async () => { settings.waFixed = $('waFixed').value.trim(); await saveSettings(); };
+function askSup(s){
+  return new Promise(ok => {
+    const d = $('supDlg');
+    $('supTitle').textContent = s ? 'تعديل المشرف' : 'إضافة مشرف صيانة';
+    $('supName').value = s?.name || ''; $('supPhone').value = s?.phone || ''; $('supErr').textContent = '';
+    const done = v => { d.close(); ok(v); };
+    $('supOk').onclick = () => {
+      const name = $('supName').value.trim(), phone = normPhone($('supPhone').value);
+      if (!name) return $('supErr').textContent = 'اكتب الاسم';
+      if (!/^\d{10,15}$/.test(phone)) return $('supErr').textContent = 'الرقم غير صحيح (مثال: 99998888)';
+      done({name, phone});
+    };
+    $('supCancel').onclick = () => done(null);
+    d.oncancel = () => ok(null);
+    d.showModal();
+  });
+}
+$('supAdd').onclick = async () => {
+  const v = await askSup(); if (!v) return;
+  const s = {id:newId(), ...v}; supers().push(s); pickSup(s.id); await saveSettings(); drawWA();
+};
+$('supEdit').onclick = async () => {
+  const s = curSup(); if (!s) return alert('اختر مشرف أول');
+  const v = await askSup(s); if (!v) return;
+  Object.assign(s, v); await saveSettings(); drawWA();
+};
+$('supDel').onclick = async () => {
+  const s = curSup(); if (!s) return alert('اختر مشرف أول');
+  if (!confirm(`متأكد تبي تحذف المشرف ${s.name} من القائمة؟`)) return;
+  settings.waSups = supers().filter(x => x !== s); pickSup(''); await saveSettings(); drawWA();
+};
+/* ---------- تقرير نصي مفصّل (رسائل واتساب مرتبة) ---------- */
+const PART_LIMIT = 1700;
+const oneLine = t => String(t || '').replace(/\s*\n\s*/g, ' ، ').replace(/\s+/g, ' ').trim();
+function taskText(r, i){
+  const b = [`*${i}) مهمة رقم ${r.no}* — ${dayOf(r)} ${showDate(r.date)}${r.time ? ' ' + r.time : ''}`];
+  if (r.employee) b.push(`👤 الموظف: ${r.employee}`);
+  b.push(`🔧 الموضوع: ${r.subject || '-'}  |  ⚠ الخطر: ${r.danger || 'لا يوجد'}  |  🔁 ${r.repeat || 'غير مكرر'}`);
+  if (r.place) b.push(`📍 المكان/الجهاز: ${oneLine(r.place).slice(0, 300)}`);
+  if (r.action) b.push(`🛠 الإجراء: ${oneLine(r.action).slice(0, 500)}`);
+  const ups = updatesOf(r).filter(u => u.text && u.text.trim());
+  if (ups.length) { b.push('📝 التحديثات:'); ups.forEach(u => b.push(`   • ${u.date ? showDate(u.date) + ': ' : ''}${oneLine(u.text).slice(0, 400)}`)); }
+  if (isOpen(r)) b.push(`⏳ الحالة: *لم ينجز*${ageDays(r) >= 1 ? ` (له ${ageDays(r)} يوم)` : ''}${bucket(r) ? ' ⚠' : ''}`);
+  else b.push('✅ الحالة: *تم الإنجاز*');
+  if (r.files?.length) b.push(`📎 مرفقات: ${r.files.length}`);
+  return b.join('\n');
+}
+function textParts(rows, title){
+  const cnt = (k, v) => rows.filter(r => r[k] === v).length, fx = fixedText();
+  const open = rows.filter(isOpen).length;
+  let head = (fx ? fx + '\n\n' : '') + `📊 *${title}*\n🏛 نادي الجامعة والضيافة\n🗓 الفترة: ${periodText()}\n\n` +
+    `الإجمالي: *${rows.length}*  |  ✅ منجزة: ${rows.length - open}  |  ⏳ غير منجزة: ${open}\n` +
+    `🔧 صيانة: ${cnt('subject','صيانة')}  |  📋 مهمة: ${cnt('subject','مهمة')}  |  ⚠ فيها خطر: ${cnt('danger','يوجد')}  |  🔁 مكررة: ${cnt('repeat','مكرر')}`;
+  const blocks = rows.map((r, i) => taskText(r, i + 1));
+  const SEP = '\n\n──────────\n\n', parts = [], trim = t => t.replace(/[\s─]+$/, '');
+  let cur = head + SEP, fresh = true;
+  blocks.forEach(bl => {
+    if (!fresh && (cur + bl).length > PART_LIMIT) { parts.push(trim(cur)); cur = ''; }
+    cur += bl + SEP; fresh = false;
+  });
+  parts.push(cur.replace(/[\s─]+$/, ''));
+  const n = parts.length;
+  return parts.map((t, i) => (n > 1 ? `(الجزء ${i + 1} من ${n})\n` : '') + t + (i === n - 1 ? '\n\n— نهاية التقرير —' : '\n\n⬇ يتبع…'));
+}
+let waQueue = [];
+function drawParts(){
+  const box = $('waParts'); box.innerHTML = '';
+  if (waQueue.length < 2) return;
+  waQueue.forEach((t, i) => {
+    const b = document.createElement('button'); b.textContent = `📨 أرسل الجزء ${i + 1} من ${waQueue.length}`;
+    b.onclick = () => { openWA(waQueue[i]); b.classList.add('main'); waMsg(`انفتح الجزء ${i + 1}. بعد ما ترسله ارجع واضغط الجزء اللي بعده.`); };
+    box.append(b);
+  });
+}
+function textRows(kind){
+  const keep = $('rDone').value;
+  if (kind === 'txtOpen') $('rDone').value = 'لم ينجز'; else if (kind === 'txtDone') $('rDone').value = 'تم الإنجاز';
+  try { return reportRows(); } finally { $('rDone').value = keep; }
+}
+const TXT_TITLES = {txt:'تقرير المهام', txtOpen:'المهام غير المنجزة', txtDone:'المهام المنجزة'};
+$('waCopy').onclick = async () => {
+  const fmt = $('waFmt').value, k = TXT_TITLES[fmt] ? fmt : 'txt', rows = textRows(k);
+  if (!rows.length) return alert('لا توجد مهام بهذا الاختيار');
+  const all = textParts(rows, TXT_TITLES[k]).join('\n\n');
+  try { await navigator.clipboard.writeText(all); waMsg('تم نسخ التقرير كامل. الصقه بأي محادثة واتساب.'); }
+  catch { prompt('انسخ النص (Ctrl+C):', all); }
+};
+$('waSend').onclick = async () => {
+  const fmt = $('waFmt').value;
+  waMsg(''); $('waNow').hidden = true; waQueue = []; drawParts();
+  if (TXT_TITLES[fmt]) {
+    const rows = textRows(fmt);
+    if (!rows.length) return alert('لا توجد مهام بهذا الاختيار في الفترة المحددة');
+    waQueue = textParts(rows, TXT_TITLES[fmt]); openWA(waQueue[0]); drawParts();
+    return waMsg(waQueue.length > 1 ? `التقرير طلع ${waQueue.length} رسائل. انفتح الجزء 1، أرسله وبعدين اضغط الجزء اللي بعده.` : 'انفتح الواتساب برسالة جاهزة، راجعها واضغط إرسال.');
+  }
+  if (fmt === 'late') {
+    if (!records.some(bucket)) return alert('ما فيه مهام متأخرة (أسبوع فأكثر) لم تنجز.');
+    openWA(lateText()); return waMsg('انفتح الواتساب برسالة جاهزة، راجعها واضغط إرسال.');
+  }
+  if (!reportRows().length) return alert('لا توجد مهام في هذه الفترة');
+  if (fmt === 'summary' || fmt === 'full') { openWA(summaryText(fmt === 'full')); return waMsg('انفتح الواتساب برسالة جاهزة، راجعها واضغط إرسال.'); }
+  $('waSend').disabled = true;
+  try {
+    const text = summaryText(false);
+    if (fmt === 'pdf' || fmt === 'img') await sharePages(await reportPages(), reportName(), fmt, text);
+    else if (fmt === 'forms') await sharePages(await formPages(reportRows()), reportName() + ' - النماذج', 'pdf', text);
+    else if (fmt === 'xlsx') await deliver([new File([reportXLSX()], reportName() + '.xlsx', {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})], text);
+    else await deliver([new File([await reportHTMLFile()], reportName() + '.html', {type:'text/html'})], text);
+  } catch (err) { waMsg(''); alert('ما قدرت أجهّز الملف: ' + (err?.message || err)); }
+  $('waSend').disabled = false;
+};
+
+/* ---------- جوجل سكريبت (مزامنة سحابية) ---------- */
+// اختياري: تقدر تحط الرابط والمفتاح هنا قبل توزيع الملف، أو اتركهم فاضيين وينكتبون من شاشة الربط على كل جهاز
+const GAS_URL = '', GAS_KEY = '';
+const cfgGet = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const cfgSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+const D = {busy:false, again:false, timer:0, state:'off', last:0, err:''};
+const gasUrl = () => GAS_URL || cfgGet('clubGasUrl');
+const gasKey = () => GAS_KEY || cfgGet('clubGasKey');
+const driveOn = () => !!(gasUrl() && gasKey());
+const TJ = id => `task-${id}.json`, RJ = id => `req-${id}.json`, AT = fid => `att-${fid}`;
+const authErr = m => Object.assign(new Error(m || 'AUTH'), {auth:true});
+const GAS_RE = /^https:\/\/script\.google\.com\/(?:a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/;
+const toB64 = data => new Promise((ok, no) => {
+  const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => no(fr.error);
+  fr.readAsDataURL(data instanceof Blob ? data : new Blob([data], {type:'text/plain;charset=utf-8'}));
+});
+const fromB64 = async (b, type) => (await fetch(`data:${type || 'application/octet-stream'};base64,${b}`)).blob();
+async function gas(body, url = gasUrl(), key = gasKey(), tries = 0){
+  let r;
+  try { r = await fetch(url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({k:key, ...body}), redirect:'follow'}); }
+  catch {
+    if (tries < 2) { await new Promise(k => setTimeout(k, 800 * 2 ** tries)); return gas(body, url, key, tries + 1); }
+    throw new Error('ما قدرت أتصل بالسيرفر. تأكد من الإنترنت ومن رابط الربط.');
+  }
+  let j; try { j = JSON.parse(await r.text()); } catch { throw new Error('رد غير مفهوم من السيرفر. تأكد أن الرابط ينتهي بـ /exec وأن النشر "أي شخص" (Anyone).'); }
+  if (j.err === 'AUTH') throw authErr('مفتاح الربط غير صحيح');
+  if (!j.ok) throw new Error(j.err || 'خطأ من السيرفر');
+  return j;
+}
+async function listRemote(){
+  const map = new Map();
+  for (const f of (await gas({a:'list'})).files || []) map.set(f.n, {id:f.n, p:f.p || {}});
+  return map;
+}
+async function putFile(map, name, data, mime, props){
+  await gas({a:'put', n:name, m:mime, p:props, d:await toB64(data)});
+  map.set(name, {id:name, p:props});
+}
+const getText = async id => (await gas({a:'get', n:id})).d;
+const getBlob = async id => fromB64((await gas({a:'get', n:id, b:1})).d);
+
+/* حذف بعلامة: ما نمسح الملف من درايف، نكتب فيه علامة "محذوف" وكل الأجهزة تشيل نسختها */
+async function addPending(key){
+  const list = (await metaGet('pendingDel')) || [];
+  if (!list.includes(key)) { list.push(key); await metaSet('pendingDel', list); }
+  schedSync();
+}
+async function dropRequest(id){
+  requests = requests.filter(x => x.id !== id);
+  await metaSet('requests', requests); await addPending('req:' + id); updateBadge();
+}
+async function saveUsers(){ await metaSet('users', users); await metaSet('usersAt', Date.now()); schedSync(); }
+
+async function syncPending(map){
+  const list = (await metaGet('pendingDel')) || [], keep = [];
+  for (const k of list) {
+    const [kind, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)], now = Date.now();
+    try { await putFile(map, kind === 'task' ? TJ(id) : RJ(id), JSON.stringify({id, deleted:true, savedAt:now}), 'application/json', {savedAt:String(now), deleted:'1'}); }
+    catch (e) { if (e.auth) throw e; keep.push(k); }
+  }
+  if (list.length) await metaSet('pendingDel', keep);
+}
+function onUsersChanged(){
+  if (!me) return;
+  const u = users.find(x => x.id === me.id);
+  if (!u || u.active === false) {
+    alert('تم إيقاف حسابك أو حذفه من الحساب الرئيسي.');
+    dirty = false; cfgSet('clubAuto', ''); try { sessionStorage.removeItem('clubSession'); } catch {}
+    location.reload(); return;
+  }
+  me = u; applyUser(); applyPerms();
+  const cur = document.querySelector('.view.on')?.id;
+  if (cur && guardView(cur) !== cur) show('records');
+  else if (cur === 'accounts') renderAccounts();
+}
+async function syncUsers(map){
+  const f = map.get('users.json'), R = Number(f?.p.savedAt || 0), L = Number((await metaGet('usersAt')) || 0);
+  if (f && R > L) {
+    const j = JSON.parse(await getText(f.id));
+    users = j.users || []; recovery = j.recovery || null;
+    await metaSet('users', users); await metaSet('recovery', recovery); await metaSet('usersAt', R);
+    onUsersChanged();
+  } else if ((!f || L > R) && me?.role === 'main' && users.length) {
+    const t = L || Date.now();
+    await putFile(map, 'users.json', JSON.stringify({users, recovery}), 'application/json', {savedAt:String(t)});
+    if (!L) await metaSet('usersAt', t);
+  }
+}
+async function syncSettings(map){
+  const f = map.get('settings.json'), R = Number(f?.p.savedAt || 0), L = Number((await metaGet('settingsAt')) || 0);
+  if (f && R > L) {
+    const j = JSON.parse(await getText(f.id));
+    settings = {waName:j.waName, waPhone:j.waPhone, waFixed:j.waFixed, waSups:j.waSups};
+    if (j.logo) settings.logo = fromDataURL(j.logo, j.logo.match(/^data:([^;]+)/)[1]);
+    await metaSet('settings', settings); await metaSet('settingsAt', R);
+    applyLogo();
+    if (document.querySelector('.view.on')?.id === 'reports') drawWA();
+  } else if (L > R || (!f && me && Object.keys(settings).length)) {
+    const t = L || Date.now();
+    await putFile(map, 'settings.json', JSON.stringify({waName:settings.waName, waPhone:settings.waPhone, waFixed:settings.waFixed, waSups:settings.waSups, logo:settings.logo ? await toDataURL(settings.logo) : ''}), 'application/json', {savedAt:String(t)});
+    if (!L) await metaSet('settingsAt', t);
+  }
+}
+async function syncReqs(map){
+  const remote = new Map(), next = [];
+  let changed = false;
+  for (const [name, f] of map) if (name.startsWith('req-')) remote.set(name.slice(4, -5), f);
+  for (const [id, f] of remote) {
+    const have = requests.find(x => x.id === id);
+    if (f.p.deleted === '1') { if (have) changed = true; continue; }
+    if (have) next.push(have); else { next.push(JSON.parse(await getText(f.id))); changed = true; }
+  }
+  for (const q of requests) if (!remote.has(q.id)) { await putFile(map, RJ(q.id), JSON.stringify(q), 'application/json', {savedAt:String(q.at)}); next.push(q); }
+  if (changed) {
+    requests = next.sort((a,b) => a.at - b.at); await metaSet('requests', requests); updateBadge();
+    const cur = document.querySelector('.view.on')?.id;
+    if (cur === 'accounts') renderAccounts(); if (cur === 'records') drawList();
+  }
+}
+async function uploadTask(map, r){
+  let fix = false;
+  for (const f of r.files) if (!f.fid) { f.fid = newId(); fix = true; }
+  for (const f of r.files) if (!map.has(AT(f.fid))) await putFile(map, AT(f.fid), f.blob, f.type || 'application/octet-stream', {kind:'att'});
+  await putFile(map, TJ(r.id), JSON.stringify({...r, files:r.files.map(({fid, name, type}) => ({fid, name, type}))}), 'application/json', {savedAt:String(r.savedAt || 0)});
+  if (fix) await write(s => s.put(r));
+}
+async function downloadTask(map, f, loc){
+  const j = JSON.parse(await getText(f.id)), files = [];
+  for (const m of j.files || []) {
+    const have = loc?.files.find(x => x.fid === m.fid && x.blob), af = map.get(AT(m.fid));
+    if (have) files.push({...m, blob:have.blob});
+    else if (af) files.push({...m, blob:new Blob([await getBlob(af.id)], {type:m.type})});
+  }
+  await write(s => s.put({...j, files}));
+}
+async function syncTasks(map){
+  const remote = new Map();
+  let changed = false;
+  for (const [name, f] of map) if (name.startsWith('task-')) remote.set(name.slice(5, -5), f);
+  for (const id of new Set([...remote.keys(), ...records.map(r => r.id)])) {
+    const f = remote.get(id), loc = records.find(r => r.id === id);
+    const R = f ? Number(f.p.savedAt || 0) : -1, L = loc ? (loc.savedAt || 0) : -1;
+    if (f?.p.deleted === '1') {
+      if (loc && L <= R) { await write(s => s.delete(id)); changed = true; }
+      else if (loc) await uploadTask(map, loc);
+      continue;
+    }
+    if (R > L) { await downloadTask(map, f, loc); changed = true; }
+    else if (L > R) await uploadTask(map, loc);
+  }
+  if (changed) {
+    await load();
+    const cur = document.querySelector('.view.on')?.id;
+    if (cur === 'records') drawList();
+    if (!dirty && current?.id) { const rr = records.find(r => r.id === current.id); fill(rr || blank()); }
+  }
+}
+function setCloud(st){
+  D.state = st;
+  const b = $('cloud');
+  b.hidden = !(driveOn() || me?.role === 'main');
+  b.className = 'cloud ' + st;
+  b.textContent = {off:'☁ غير مرتبط', sync:'☁ مزامنة…', ok:'☁ ✓ ' + (D.last ? stamp(D.last).slice(-5) : ''), auth:'☁ ⚠ مفتاح الربط غير صحيح', err:'☁ ⚠ تعذرت المزامنة'}[st];
+  b.title = st === 'err' || st === 'auth' ? D.err : 'اضغط للمزامنة الآن';
+}
+async function syncNow(){
+  if (!driveOn()) return setCloud('off');
+  if (D.busy) { D.again = true; return; }
+  if (!navigator.onLine) { D.err = 'ما فيه إنترنت'; return setCloud('err'); }
+  D.busy = true; setCloud('sync');
+  try {
+    const map = await listRemote();
+    await syncPending(map); await syncUsers(map); await syncSettings(map); await syncReqs(map); await syncTasks(map);
+    D.last = Date.now(); D.err = ''; setCloud('ok');
+    if (document.querySelector('.view.on')?.id === 'accounts') drawCloud();
+  } catch (e) {
+    D.err = e.message || String(e); setCloud(e.auth ? 'auth' : 'err');
+  } finally {
+    D.busy = false;
+    if (D.again) { D.again = false; schedSync(500); }
+  }
+}
+function schedSync(ms = 1500){ clearTimeout(D.timer); if (driveOn()) D.timer = setTimeout(() => syncNow(), ms); }
+setInterval(() => { if (me && driveOn()) syncNow(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me && driveOn()) syncNow(); });
+window.addEventListener('online', () => { if (me) schedSync(500); });
+$('cloud').onclick = () => { if (driveOn()) syncNow(); else if (me?.role === 'main') show('accounts'); };
+
+const linkCode = () => 'CLUB:' + btoa(unescape(encodeURIComponent(JSON.stringify({u:gasUrl(), k:gasKey()}))));
+function parseLink(t){
+  t = (t || '').trim();
+  try { if (t.startsWith('CLUB:')) { const j = JSON.parse(decodeURIComponent(escape(atob(t.slice(5))))); return {url:j.u, key:j.k}; } } catch {}
+  const m = t.match(/(https:\/\/\S+)\s+(\S+)/); return m ? {url:m[1], key:m[2]} : null;
+}
+async function connectGas(url, key){
+  url = (url || '').trim(); key = (key || '').trim();
+  if (!GAS_RE.test(url)) throw new Error('رابط الربط غير صحيح. لازم يبدأ بـ https://script.google.com وينتهي بـ /exec');
+  if (!key) throw new Error('اكتب مفتاح الربط');
+  await gas({a:'list'}, url, key);
+  cfgSet('clubGasUrl', url); cfgSet('clubGasKey', key);
+}
+function drawCloud(){
+  $('gasUrl').value = cfgGet('clubGasUrl'); $('gasKey').value = cfgGet('clubGasKey');
+  $('gasFields').hidden = !!(GAS_URL && GAS_KEY);
+  $('cloudInfo').textContent = driveOn()
+    ? `مرتبط بجوجل سكريبت. آخر مزامنة: ${D.last ? stamp(D.last) : 'لم تتم بعد'}.`
+    : 'غير مرتبط، والبرنامج يشتغل محلياً على هذا الجهاز.';
+  $('cSync').hidden = $('cOff').hidden = $('cCode').hidden = !driveOn();
+}
+$('cConnect').onclick = async () => {
+  try { await connectGas($('gasUrl').value, $('gasKey').value); setCloud('sync'); drawCloud(); await syncNow(); drawCloud(); if (D.err) alert(D.err); }
+  catch (e) { alert(e.message); }
+};
+$('cSync').onclick = () => syncNow().then(drawCloud);
+$('cCode').onclick = async () => {
+  const c = linkCode();
+  try { await navigator.clipboard.writeText(c); alert('تم نسخ كود الربط. أرسله للموظف (واتساب مثلاً) وهو يلصقه بشاشة "ربط هذا الجهاز بالسحابة". لا ترسله إلا لموظفينك.'); }
+  catch { prompt('انسخ كود الربط (Ctrl+C):', c); }
+};
+$('cOff').onclick = () => {
+  if (!confirm('متأكد تبي تفصل الربط السحابي في هذا الجهاز؟ بياناتك المحلية تبقى.')) return;
+  cfgSet('clubGasUrl', ''); cfgSet('clubGasKey', '');
+  setCloud('off'); drawCloud();
+};
+function showCloudGate(){
+  G(`<h2 style="margin-top:0">ربط جهاز جديد بالسحابة</h2>
+   <p>الصق كود الربط اللي أعطاك إياه الحساب الرئيسي، وبعدها تنسحب الحسابات والمهام وتسجل دخول بحسابك.</p>
+   <form id="gf">${GAS_URL && GAS_KEY ? '' : '<label>كود الربط (يعطيك إياه الحساب الرئيسي)<textarea id="gCode" dir="ltr" rows="3" required placeholder="CLUB:..."></textarea></label>'}
+   <button class="main" type="submit" style="width:100%">ربط وسحب البيانات</button><p class="err" id="gErr"></p></form>
+   <button type="button" id="gBack" class="linkbtn">رجوع</button>`);
+  $('gBack').onclick = () => users.length ? showLogin() : showSetup();
+  $('gf').onsubmit = async e => {
+    e.preventDefault(); gErr('جاري الربط...');
+    try {
+      if (!(GAS_URL && GAS_KEY)) {
+        const l = parseLink($('gCode').value);
+        if (!l) throw new Error('الكود غير صحيح. انسخه كامل من الحساب الرئيسي.');
+        await connectGas(l.url, l.key);
+      }
+      await syncNow();
+      if (D.err) throw new Error(D.err);
+      if (!users.length) return gErr('السيرفر ما فيه حسابات. تأكد إنه نفس السكربت اللي ربط عليه الحساب الرئيسي أول مرة.');
+      showLogin();
+    } catch (err) { gErr(err.message); }
+  };
+}
+/* ---------- الصفحة الرئيسية ---------- */
+let hFilter = 'all';
+function drawHome(){
+  if (!me || !$('home').classList.contains('on')) return;
+  const open = records.filter(isOpen), done = records.length - open.length;
+  const late = open.filter(r => ageDays(r) >= 7).length, danger = open.filter(r => r.danger === 'يوجد').length;
+  const m = today().slice(0, 7), mAll = records.filter(r => r.date.startsWith(m)), mDone = mAll.filter(r => !isOpen(r)).length;
+  const pct = records.length ? Math.round(done * 100 / records.length) : 0;
+  $('hHello').textContent = 'أهلاً ' + me.name + ' 👋';
+  $('hDate').textContent = dayName(today()) + ' ' + showDate(today());
+  $('hNew').hidden = !can('add');
+  $('hStats').innerHTML = [
+    ['all','📁', records.length, 'كل المهام', ''], ['open','⏳', open.length, 'مفتوحة (لم تنجز)', 's-open'],
+    ['done','✅', done, 'منتهية (تم الإنجاز)', 's-done'], ['late','⚠', late, 'متأخرة أسبوع فأكثر', 's-late'], ['danger','🚨', danger, 'مفتوحة وفيها خطر', 's-danger']
+  ].map(([k, ic, n, t, c]) => `<button class="stat ${c}" data-st="${k}"><b>${n}</b><span>${ic} ${t}</span></button>`).join('');
+  $('hPct').textContent = `نسبة الإنجاز: ${pct}%`;
+  $('hBar').style.width = pct + '%';
+  $('hMonth').textContent = `هذا الشهر: ${mAll.length} مهمة، منها ${mDone} منتهية`;
+  document.querySelectorAll('[data-hf]').forEach(b => b.classList.toggle('on', b.dataset.hf === hFilter));
+  let list = open.slice().sort((a, b) => ageDays(b) - ageDays(a));
+  if (hFilter === 'late') list = list.filter(r => ageDays(r) >= 7);
+  if (hFilter === 'danger') list = list.filter(r => r.danger === 'يوجد');
+  if (hFilter === 'mine') list = list.filter(r => r.by === me.name || r.employee === me.name);
+  const shown = list.slice(0, 15), edit = can('edit');
+  $('hList').innerHTML = shown.map(r => {
+    const ups = updatesOf(r).filter(u => u.text && u.text.trim()), last = ups[ups.length - 1], age = ageDays(r), b = bucket(r);
+    return `<div class="htask"><div class="htop"><b>مهمة رقم ${r.no} — ${esc(r.subject || '')}</b>
+      <span>${r.danger === 'يوجد' ? '<span class="late m1">🚨 خطر</span> ' : ''}${b ? `<span class="late ${b}">${esc(BUCKET_NAMES[b])}</span>` : `<span class="late">${age <= 0 ? 'اليوم' : age + ' يوم'}</span>`}</span></div>
+      <div class="info">📍 ${esc((r.place || '—').replace(/\s+/g, ' ').slice(0, 90))}${r.employee ? '<br>👤 ' + esc(r.employee) : ''}<br>🗓 ${showDate(r.date)}</div>
+      ${last ? `<div class="last">آخر تحديث (${last.date ? showDate(last.date) : ''}): ${esc(last.text.replace(/\s+/g, ' ').slice(0, 110))}</div>` : '<div class="last">ما فيه تحديثات للحين</div>'}
+      <div class="acts">${edit ? `<button class="main" data-hupd="${esc(r.id)}">➕ إضافة تحديث</button><button data-hdone="${esc(r.id)}">✅ تم الإنجاز</button>` : ''}
+      <button data-hopen="${esc(r.id)}">${edit ? '✏️ فتح وتعديل' : '👁 عرض'}</button><button data-hview="${esc(r.id)}">🖨 معاينة</button></div></div>`;
+  }).join('') || `<div class="card" style="text-align:center">${hFilter === 'all' ? '🎉 ما فيه مهام مفتوحة' : 'ما فيه مهام بهذا التصنيف'}</div>`;
+  if (list.length > shown.length) $('hList').insertAdjacentHTML('beforeend', `<button id="hMore" class="hbtn">عرض باقي المهام المفتوحة (${list.length - shown.length}) في السجل</button>`);
+}
+const goRecords = (done, age, q) => { if (!canLeave()) return; $('qDone').value = done || ''; $('qAge').value = age || ''; $('q').value = q || ''; show('records'); };
+$('hStats').onclick = e => {
+  const k = e.target.closest('[data-st]')?.dataset.st; if (!k) return;
+  goRecords(k === 'open' || k === 'danger' ? 'لم ينجز' : k === 'done' ? 'تم الإنجاز' : '', k === 'late' ? 'any' : '');
+};
+$('hNew').onclick = () => $('newOne').click();
+$('hRec').onclick = () => goRecords();
+document.querySelectorAll('[data-hf]').forEach(b => b.onclick = () => { hFilter = b.dataset.hf; drawHome(); });
+let updTarget = null;
+async function saveQuick(r, mut){
+  r = {...r}; mut(r); r.savedAt = Date.now(); r.editedBy = me?.name || ''; r.by = r.by || me?.name || '';
+  await write(s => s.put(r)); await load(); drawHome(); drawList(); try { syncFolder(); } catch {}
+}
+$('hList').onclick = async e => {
+  const d = e.target.dataset, r = id => records.find(x => x.id === id);
+  if (d.hopen && canLeave()) { fill(r(d.hopen)); show('form'); }
+  if (d.hview) preview(r(d.hview));
+  if (d.hupd) {
+    updTarget = r(d.hupd); $('updTitle').textContent = `إضافة تحديث — مهمة رقم ${updTarget.no}`;
+    $('updDate').value = today(); $('updText').value = ''; $('updDone').checked = false; $('updErr').textContent = '';
+    $('updDlg').showModal(); $('updText').focus();
+  }
+  if (d.hdone) {
+    const t = r(d.hdone);
+    if (!can('edit') || !confirm(`تأكيد: المهمة رقم ${t.no} تم إنجازها؟`)) return;
+    await saveQuick(t, x => { x.done = 'تم الإنجاز'; });
+  }
+  if (e.target.id === 'hMore') goRecords('لم ينجز');
+};
+$('updCancel').onclick = () => $('updDlg').close();
+$('updOk').onclick = async () => {
+  const text = $('updText').value.trim();
+  if (!text && !$('updDone').checked) return $('updErr').textContent = 'اكتب التحديث أو علّم أن المهمة انتهت';
+  if (!$('updDate').value) return $('updErr').textContent = 'حدد التاريخ';
+  if (!can('edit')) return $('updErr').textContent = 'ما عندك صلاحية التعديل';
+  $('updOk').disabled = true;
+  try {
+    await saveQuick(updTarget, x => {
+      if (text) x.updates = [...updatesOf(x), {date:$('updDate').value, text}];
+      delete x.update;
+      if ($('updDone').checked) x.done = 'تم الإنجاز';
+    });
+    $('updDlg').close();
+  } catch (err) { $('updErr').textContent = 'ما انحفظ: ' + (err?.message || ''); }
+  $('updOk').disabled = false;
+};
+
+/* ---------- التنقل ---------- */
+function guardView(name){
+  return (name === 'reports' && !can('reports')) || (name === 'backup' && !can('backup')) || (name === 'accounts' && me?.role !== 'main') || (name === 'form' && !(can('add') || can('edit'))) ? 'home' : name;
+}
+function show(name){
+  name = guardView(name);
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === name));
+  document.querySelectorAll('nav [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  if (name === 'home') drawHome();
+  if (name === 'records') drawList();
+  if (name === 'reports') { drawReport(); drawWA(); }
+  if (name === 'accounts') renderAccounts();
+  scrollTo(0,0);
+}
+document.querySelectorAll('nav [data-view]').forEach(b => b.onclick = () => show(b.dataset.view));
+
+fill(blank());
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!window.showDirectoryPicker) document.addEventListener('DOMContentLoaded', () => { const c = $('pickFolder')?.closest('.card'); if (c) c.hidden = true; });
+openDB().then(async d => {
+  db = d; await load(); await loadAccounts(); applyLogo(); loadFolder(); setCloud(driveOn() ? 'sync' : 'off');
+  navigator.storage?.persist?.().catch(() => {});
+  if (!users.length && driveOn()) {
+    G('<p style="text-align:center">جاري سحب الحسابات من السحابة…</p>');
+    try { await syncNow(); } catch {}
+  }
+  if (!users.length) return showSetup();
+  let sid = ''; try { sid = sessionStorage.getItem('clubSession'); } catch {}
+  const u = users.find(x => x.id === sid && x.active !== false);
+  if (u) return enter(u);
+  try {
+    const a = JSON.parse(cfgGet('clubAuto') || 'null'), au = a && users.find(x => x.id === a.id);
+    if (au && au.active !== false && !au.mustChange && au.hash === a.fp && Date.now() - a.at < 90 * 864e5) return enter(au);
+  } catch {}
+  cfgSet('clubAuto', '');
+  showLogin();
+}).catch(() => { $('save').disabled = true; G('<p class="err">المتصفح ما يسمح بالحفظ. افتح البرنامج بمتصفح Chrome أو Edge بدون وضع التصفح الخفي.</p>'); });
+</script>
+</body>
+</html>
