@@ -1604,8 +1604,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
       });
     }catch(e){}
     var inner = $('report').innerHTML;
-    return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(document.title) + '</title><style>body{margin:0;padding:12px;background:#fff;color:#111;font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif;font-size:14px;line-height:1.5}@page{size:A4;margin:14mm}' + css + '</style></head><body><div id="report">' + inner + '</div><script>if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){});var rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl)return;rl=true;location.reload()})})}</script>
-</body></html>';
+    return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(document.title) + '</title><style>body{margin:0;padding:12px;background:#fff;color:#111;font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif;font-size:14px;line-height:1.5}@page{size:A4;margin:14mm}' + css + '</style></head><body><div id="report">' + inner + '</div></body></html>';
   }
   function runPrint(){
     if(!isTouchDev()){ setTimeout(function(){ try{ window.print(); }catch(e){ endPrint(); } }, 60); return; }
