@@ -1866,8 +1866,14 @@ $('cloud').onclick = () => { if (driveOn()) syncNow(); else if (me?.role === 'ma
 
 const linkCode = () => 'CLUB:' + btoa(unescape(encodeURIComponent(JSON.stringify({u:gasUrl(), k:gasKey()}))));
 function parseLink(t){
-  t = (t || '').trim();
-  try { if (t.startsWith('CLUB:')) { const j = JSON.parse(decodeURIComponent(escape(atob(t.slice(5))))); return {url:j.u, key:j.k}; } } catch {}
+  t = (t || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').trim();
+  const dec = b => { b = b.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, ''); while (b.length % 4) b += '='; const j = JSON.parse(decodeURIComponent(escape(atob(b)))); return j.u && j.k ? {url:j.u, key:j.k} : null; };
+  try {
+    const i = t.search(/CLUB\s*:/i);
+    const body = (i >= 0 ? t.slice(t.indexOf(':', i) + 1) : t).replace(/\s+/g, '');
+    const m = body.match(/^[A-Za-z0-9+/_-]+={0,2}/);
+    if (m && m[0].length > 30) for (let n = 0; n < 40 && m[0].length - n > 30; n++) { try { const r = dec(m[0].slice(0, m[0].length - n)); if (r) return r; } catch {} }
+  } catch {}
   const m = t.match(/(https:\/\/\S+)\s+(\S+)/); return m ? {url:m[1], key:m[2]} : null;
 }
 async function connectGas(url, key){
@@ -1912,7 +1918,7 @@ function showCloudGate(){
     try {
       if (!(GAS_URL && GAS_KEY)) {
         const l = parseLink($('gCode').value);
-        if (!l) throw new Error('الكود غير صحيح. انسخه كامل من الحساب الرئيسي.');
+        if (!l) throw new Error('الكود غير مقروء. امسح الخانة، وانسخ الكود كامل من الحساب الرئيسي (زر نسخ كود الربط) وألصقه من أول حرف لآخر حرف.');
         await connectGas(l.url, l.key);
       }
       await syncNow();
