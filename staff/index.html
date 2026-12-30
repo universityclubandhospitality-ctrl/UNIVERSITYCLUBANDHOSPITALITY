@@ -439,6 +439,7 @@ body.rv-on #rv-bar{display:flex;position:fixed;top:0;left:0;right:0;z-index:1000
 body.rv-on #rv-bar button{flex:1 1 40%;min-width:0;font-size:15px;padding:10px 6px}
 #rv-hint{width:100%;color:#cbd5e1;font-size:12px;line-height:1.5}
 body.rv-on #report{position:fixed;left:0;right:0;bottom:0;top:var(--rvh,120px);overflow:auto;z-index:10000;background:#fff;color:#111;padding:12px;-webkit-overflow-scrolling:touch}
+body.rv-on.rv-cap #report{position:absolute!important;left:-10000px!important;top:0!important;bottom:auto!important;right:auto!important;width:794px!important;height:auto!important;overflow:visible!important;padding:0 24px!important;box-sizing:border-box}
 @media print{body.rv-on #report{position:static!important;overflow:visible!important}}
 body{padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
@@ -850,11 +851,11 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 </div>
 
 <div id="rv-bar" dir="rtl">
-  <button class="primary" id="rv-share" type="button">مشاركة / حفظ</button>
-  <button id="rv-open" type="button">فتح للطباعة</button>
+  <button class="primary" id="rv-share" type="button">مشاركة / حفظ PDF</button>
+  <button id="rv-open" type="button">عرض PDF</button>
   <button id="rv-print" type="button">طباعة</button>
   <button id="rv-close" type="button">إغلاق</button>
-  <div id="rv-hint">لحفظ PDF: اضغط «فتح للطباعة»، ثم زر المشاركة في Safari ← «طباعة» (أو «خيارات ← PDF») ← «حفظ في الملفات».</div>
+  <div id="rv-hint">اضغط «مشاركة / حفظ PDF» ثم اختر «حفظ في الملفات» أو أرسله بالواتساب. «عرض PDF» يفتحه للمعاينة.</div>
 </div>
 <div id="report" dir="rtl" lang="ar" hidden></div>
 
@@ -1608,25 +1609,96 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
   }
   function runPrint(){
     if(!isTouchDev()){ setTimeout(function(){ try{ window.print(); }catch(e){ endPrint(); } }, 60); return; }
-    stampReport(); document.body.classList.add('rv-on');
+    rvPdf = null; stampReport(); document.body.classList.add('rv-on');
     var bar = $('rv-bar'); setTimeout(function(){ document.documentElement.style.setProperty('--rvh', bar.offsetHeight + 'px'); $('report').scrollTop = 0; }, 0);
   }
-  $('rv-close').addEventListener('click', endPrint);
+  $('rv-close').addEventListener('click', function(){ rvPdf = null; endPrint(); });
   $('rv-print').addEventListener('click', function(){ try{ window.print(); }catch(e){ toast('الطباعة غير متاحة هنا. استخدم «فتح للطباعة».'); } });
-  function rvBlob(){ return new Blob([reportDoc()], {type:'text/html'}); }
-  $('rv-open').addEventListener('click', function(){
-    var url = URL.createObjectURL(rvBlob()), w = null;
-    try{ w = window.open(url, '_blank'); }catch(e){}
-    if(!w) toast('تعذر فتح التقرير. جرّب «مشاركة / حفظ» أو افتح البرنامج من Safari.');
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
-  });
-  $('rv-share').addEventListener('click', async function(){
-    var name = (document.title || 'تقرير').replace(/[\\/:*?"<>|]/g, '-') + '.html';
+  /* real PDF: html2canvas + jsPDF (loaded on demand), report cut into A4 pages at row boundaries */
+  var rvPdf = null, rvBusy = false, HINT0 = '';
+  function rvMsg(t){ var h = $('rv-hint'); if(!HINT0) HINT0 = h.textContent; h.textContent = t || HINT0; }
+  function loadJs(urls){
+    return new Promise(function(res, rej){
+      var i = 0;
+      (function next(){
+        if(i >= urls.length){ rej(new Error('load')); return; }
+        var sc = document.createElement('script'); sc.src = urls[i++]; sc.onload = function(){ res(); }; sc.onerror = function(){ sc.remove(); next(); };
+        document.head.appendChild(sc);
+      })();
+    });
+  }
+  async function pdfLibs(){
+    if(!window.html2canvas) await loadJs(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js']);
+    if(!(window.jspdf && window.jspdf.jsPDF)) await loadJs(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+  }
+  function pageCuts(rep, total, pageH){
+    var rt = rep.getBoundingClientRect().top, marks = [], forced = [];
+    Array.prototype.forEach.call(rep.querySelectorAll('tr, .rp-sec, .rp-kv, h2, h3, .rp-head, .rp-stamp, .rp-note, .rp-none'), function(el){
+      var r = el.getBoundingClientRect(); marks.push(r.top - rt); marks.push(r.bottom - rt);
+    });
+    Array.prototype.forEach.call(rep.querySelectorAll('.rp-stamp'), function(el, i){ if(i > 0) forced.push(el.getBoundingClientRect().top - rt); });
+    var cuts = [], y0 = 0, guard = 0;
+    while(y0 < total - 2 && guard++ < 200){
+      var lim = y0 + pageH, cut = lim;
+      var f = forced.filter(function(v){ return v > y0 + 5 && v <= lim; })[0];
+      if(f !== undefined) cut = f;
+      else if(lim < total){
+        var c = marks.filter(function(v){ return v > y0 + pageH * 0.45 && v <= lim + 0.5; });
+        if(c.length) cut = Math.max.apply(null, c);
+      } else cut = total;
+      cuts.push([y0, Math.min(cut, total)]); y0 = cut;
+    }
+    return cuts;
+  }
+  async function buildPdf(){
+    if(rvPdf) return rvPdf;
+    rvMsg('جارٍ تجهيز ملف PDF…');
+    await pdfLibs();
+    var rep = $('report'), W = 794, pageH = 1075, PW = 595.28, PH = 841.89, M = 18;
+    var total, cuts;
+    document.body.classList.add('rv-cap');
+    try{ total = Math.ceil(rep.scrollHeight); cuts = pageCuts(rep, total, pageH); } finally { document.body.classList.remove('rv-cap'); }
+    var oncl = function(d){
+      d.body.classList.remove('rv-on');
+      var r = d.getElementById('report'); if(!r) return;
+      [['position','static'],['width','794px'],['padding','0 24px'],['margin','0'],['overflow','visible'],['height','auto'],['top','auto'],['left','auto'],['right','auto'],['bottom','auto'],['box-sizing','border-box'],['background','#fff'],['color','#111']].forEach(function(p){ r.style.setProperty(p[0], p[1], 'important'); });
+    };
     try{
-      var f = new File([rvBlob()], name, {type:'text/html'});
+      var doc = new window.jspdf.jsPDF({unit:'pt', format:'a4', orientation:'portrait', compress:true});
+      for(var i = 0; i < cuts.length; i++){
+        var y = cuts[i][0], h = Math.max(1, cuts[i][1] - y);
+        rvMsg('جارٍ تجهيز الصفحة ' + (i + 1) + ' من ' + cuts.length + '…');
+        var cv = await window.html2canvas(rep, {scale:1.7, backgroundColor:'#ffffff', x:0, y:y, width:W, height:h, windowWidth:W, scrollX:0, scrollY:0, useCORS:true, logging:false, onclone:oncl});
+        if(i > 0) doc.addPage();
+        doc.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, M, PW, h * PW / W, undefined, 'FAST');
+        cv.width = 1; cv.height = 1;
+      }
+      rvPdf = doc.output('blob');
+    } finally { rvMsg(''); }
+    return rvPdf;
+  }
+  function pdfName(){ return (document.title || 'تقرير').replace(/[\\/:*?"<>|]/g, '-') + '.pdf'; }
+  async function withPdf(fn){
+    if(rvBusy) return; rvBusy = true;
+    try{ var b = await buildPdf(); await fn(b); }
+    catch(e){ if(!(e && e.name === 'AbortError')) toast('تعذر تجهيز PDF. تأكد من الاتصال بالإنترنت وأعد المحاولة.'); }
+    finally{ rvBusy = false; rvMsg(''); }
+  }
+  $('rv-open').addEventListener('click', function(){
+    withPdf(function(b){
+      var url = URL.createObjectURL(b), w = null;
+      try{ w = window.open(url, '_blank'); }catch(e){}
+      if(!w) toast('تعذر فتح الملف هنا. استخدم «مشاركة / حفظ PDF».');
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 180000);
+    });
+  });
+  $('rv-share').addEventListener('click', function(){
+    withPdf(async function(b){
+      var f = new File([b], pdfName(), {type:'application/pdf'});
       if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:document.title}); return; }
-    }catch(e){ if(e && e.name === 'AbortError') return; }
-    $('rv-open').click();
+      var url = URL.createObjectURL(b), a = document.createElement('a'); a.href = url; a.download = pdfName(); document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+    });
   });
   function stampReport(){
     var r = $('report'); if(!r || r.hidden) return;
